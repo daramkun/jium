@@ -84,7 +84,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
       }
     end
 
-    assert_redirected_to edit_work_url(work)
+    assert_redirected_to edit_work_page_url(work, work.primary_page)
     assert_equal "Hello <strong>world</strong>", block.reload.body
   end
 
@@ -98,7 +98,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to works_url
   end
 
-  test "short form edit screen hides chapter controls and renders rich block editor" do
+  test "short form edit screen links to default page editor" do
     work = create_work(user: @author, title: "Short")
     sign_in @author
 
@@ -107,10 +107,11 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h2", text: "본문"
     assert_select "input[placeholder='챕터 제목']", count: 0
-    assert_select "[contenteditable='true']", count: 1
+    assert_select "a[href='#{edit_work_page_path(work, work.primary_page)}']", text: "본문 편집"
+    assert_select "[contenteditable='true']", count: 0
   end
 
-  test "novel edit screen renders chapter page hierarchy" do
+  test "novel edit screen links to chapter editor" do
     work = create_work(user: @author, title: "Novel", work_type: :novel)
     chapter = work.chapters.create!(title: "1장", position: 1)
     page = work.pages.create!(chapter:, title: "첫 페이지", position: 1)
@@ -121,7 +122,32 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h2", text: "챕터와 페이지"
+    assert_select "a[href='#{edit_work_chapter_path(work, chapter)}']", text: "챕터 편집"
+    assert_select "input[value='첫 페이지']", count: 0
+  end
+
+  test "chapter edit screen manages pages separately" do
+    work = create_work(user: @author, title: "Novel", work_type: :novel)
+    chapter = work.chapters.create!(title: "1장", position: 1)
+    page = work.pages.create!(chapter:, title: "첫 페이지", position: 1)
+    sign_in @author
+
+    get edit_work_chapter_url(work, chapter)
+
+    assert_response :success
     assert_select "input[value='1장']"
-    assert_select "input[value='첫 페이지']"
+    assert_select "a[href='#{edit_work_page_path(work, page)}']", text: "페이지 편집"
+    assert_select "input[placeholder='페이지 제목']"
+  end
+
+  test "page edit screen renders block editor" do
+    work = create_work(user: @author, title: "Short")
+    sign_in @author
+
+    get edit_work_page_url(work, work.primary_page)
+
+    assert_response :success
+    assert_select "h2", text: "블록"
+    assert_select "[contenteditable='true']", count: 1
   end
 end

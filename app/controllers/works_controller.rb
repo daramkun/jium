@@ -33,6 +33,7 @@ class WorksController < ApplicationController
   end
 
   def edit
+    WorkInitializer.ensure_default_structure!(@work)
     @tag_names = @work.tags.order(:name).pluck(:name).join(", ")
   end
 

@@ -8,9 +8,9 @@ class ContentBlocksController < ApplicationController
     block = page.content_blocks.create!(content_block_params)
     attach_body_image_if_present!(block)
     WorkRevisionRecorder.record!(work: @work, user: current_user, summary: "블록 추가", changed_fields: %i[content])
-    redirect_to edit_work_path(@work), notice: "블록을 추가했습니다."
+    redirect_to edit_work_page_path(@work, page), notice: "블록을 추가했습니다."
   rescue ActiveRecord::RecordInvalid, ArgumentError => e
-    redirect_to edit_work_path(@work), alert: e.message
+    redirect_to edit_work_page_path(@work, params[:page_id]), alert: e.message
   end
 
   def update
@@ -18,17 +18,18 @@ class ContentBlocksController < ApplicationController
     block.update!(content_block_params)
     attach_body_image_if_present!(block)
     WorkRevisionRecorder.record!(work: @work, user: current_user, summary: "블록 저장", changed_fields: %i[content])
-    redirect_to edit_work_path(@work), notice: "블록을 저장했습니다."
+    redirect_to edit_work_page_path(@work, block.page), notice: "블록을 저장했습니다."
   rescue ActiveRecord::RecordInvalid, ArgumentError => e
-    redirect_to edit_work_path(@work), alert: e.message
+    redirect_back fallback_location: edit_work_path(@work), alert: e.message
   end
 
   def destroy
     block = ContentBlock.joins(:page).where(pages: { work_id: @work.id }).find(params[:id])
+    page = block.page
     block.image_attachment&.mark_pending_delete!
     block.destroy!
     WorkRevisionRecorder.record!(work: @work, user: current_user, summary: "블록 삭제", changed_fields: %i[content])
-    redirect_to edit_work_path(@work), notice: "블록을 삭제했습니다."
+    redirect_to edit_work_page_path(@work, page), notice: "블록을 삭제했습니다."
   end
 
   private
