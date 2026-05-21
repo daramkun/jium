@@ -1,0 +1,21 @@
+<% content_for :title, "작품 관리 - Jium" %>
+
+<main class="page-shell">
+  <header class="page-heading"><h1>작품 관리</h1></header>
+
+  <section class="item-list">
+    <% @works.each do |work| %>
+      <article class="item-row">
+        <div>
+          <h2><%= work.title %></h2>
+          <p><%= work.user.email %> · <%= work.visibility %> · <%= work.status %></p>
+        </div>
+        <%= form_with model: [ :admin, work ], class: "inline-form" do |form| %>
+          <%= form.select :visibility, Work.visibilities.keys.map { |value| [ value, value ] } %>
+          <%= form.select :status, Work.statuses.keys.map { |value| [ value, value ] } %>
+          <%= form.submit "변경", class: "button button--ghost" %>
+        <% end %>
+      </article>
+    <% end %>
+  </section>
+</main>

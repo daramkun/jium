@@ -1,0 +1,20 @@
+<% content_for :title, "사용자 관리 - Jium" %>
+
+<main class="page-shell">
+  <header class="page-heading"><h1>사용자 관리</h1></header>
+
+  <section class="item-list">
+    <% @users.each do |user| %>
+      <article class="item-row">
+        <div>
+          <h2><%= user.display_name %></h2>
+          <p><%= user.email %> · <%= user.role %></p>
+        </div>
+        <%= form_with model: [ :admin, user ], class: "inline-form" do |form| %>
+          <%= form.select :role, User.roles.keys.map { |role| [ role, role ] } %>
+          <%= form.submit "변경", class: "button button--ghost" %>
+        <% end %>
+      </article>
+    <% end %>
+  </section>
+</main>

@@ -1,0 +1,26 @@
+<% content_for :title, "공개 탐색 - Jium" %>
+
+<main class="page-shell">
+  <header class="page-heading">
+    <h1>공개 탐색</h1>
+  </header>
+
+  <%= form_with url: explore_index_path, method: :get, class: "inline-form" do |form| %>
+    <%= form.search_field :q, value: params[:q], placeholder: "제목 검색" %>
+    <%= form.text_field :tag, value: params[:tag], placeholder: "태그" %>
+    <%= form.select :work_type, [["전체 유형", ""], *Work.work_types.keys.map { |value| [ value, value ] }], selected: params[:work_type] %>
+    <%= form.submit "검색", class: "button button--ghost" %>
+  <% end %>
+
+  <section class="item-list">
+    <% @works.each do |work| %>
+      <article class="item-row">
+        <div>
+          <h2><%= link_to work.title, reader_path(work) %></h2>
+          <p><%= work.user.display_name %> · <%= work.tags.map(&:name).join(", ") %></p>
+        </div>
+        <%= link_to "읽기", reader_path(work), class: "button button--ghost" %>
+      </article>
+    <% end %>
+  </section>
+</main>

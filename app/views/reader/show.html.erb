@@ -1,0 +1,23 @@
+<% content_for :title, "#{@work.title} - Jium" %>
+
+<main class="reader-page" oncopy="return false" oncut="return false" ondragstart="return false" oncontextmenu="return false">
+  <article class="reader-work">
+    <header class="reader-header">
+      <% if @work.cover_image_attachment.present? %>
+        <%= image_tag image_attachment_path(@work.cover_image_attachment), alt: "", class: "reader-cover" %>
+      <% end %>
+      <p><%= @work.user.display_name %></p>
+      <h1><%= @work.title %></h1>
+      <p><%= @work.tags.order(:name).pluck(:name).join(", ") %></p>
+    </header>
+
+    <% @pages.each do |page| %>
+      <section class="reader-page-section">
+        <h2><%= page.title %></h2>
+        <% page.content_blocks.order(:position).each do |block| %>
+          <%= render_content_block(block) %>
+        <% end %>
+      </section>
+    <% end %>
+  </article>
+</main>
