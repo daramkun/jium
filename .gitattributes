@@ -1,0 +1,2 @@
+# Mark vendored assets as generated for cleaner diffs.
+/vendor/javascript/* linguist-vendored

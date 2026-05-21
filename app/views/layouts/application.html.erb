@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Jium" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Jium">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <header class="site-header">
+      <%= link_to "Jium", root_path, class: "site-header__brand" %>
+
+      <nav class="site-header__nav" aria-label="사용자 메뉴">
+        <% if authenticated? %>
+          <span><%= current_user.display_name %></span>
+          <% if current_user.admin? %>
+            <span class="role-badge">관리자</span>
+            <%= link_to "관리", admin_users_path, class: "button button--ghost" %>
+          <% end %>
+          <%= link_to "내 작품", works_path, class: "button button--ghost" %>
+          <%= link_to "탐색", explore_index_path, class: "button button--ghost" %>
+          <%= button_to "로그아웃", session_path, method: :delete, class: "button button--ghost" %>
+        <% else %>
+          <%= link_to "탐색", explore_index_path, class: "button button--ghost" %>
+          <%= link_to "로그인", new_session_path, class: "button button--ghost" %>
+          <%= link_to "가입", new_registration_path, class: "button button--primary" %>
+        <% end %>
+      </nav>
+    </header>
+
+    <% if notice.present? %>
+      <p class="flash flash--notice"><%= notice %></p>
+    <% end %>
+
+    <% if alert.present? %>
+      <p class="flash flash--alert"><%= alert %></p>
+    <% end %>
+
+    <%= yield %>
+  </body>
+</html>

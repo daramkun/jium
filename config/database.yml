@@ -1,0 +1,35 @@
+<%
+  require_relative "database_config"
+
+  adapter = DatabaseConfig.adapter
+%>
+
+default: &default
+  adapter: <%= adapter %>
+  url: <%= DatabaseConfig.url_for(environment: Rails.env) %>
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  timeout: 5000
+
+development:
+  <<: *default
+
+test:
+  <<: *default
+  url: <%= DatabaseConfig.present(ENV["JIUM_DATABASE_URL"]) || DatabaseConfig.default_sqlite_url(environment: "test", role: "primary") %>
+
+production:
+  primary:
+    <<: *default
+    url: <%= DatabaseConfig.url_for(environment: "production", role: "primary") %>
+  cache:
+    <<: *default
+    url: <%= DatabaseConfig.url_for(environment: "production", role: "cache") %>
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *default
+    url: <%= DatabaseConfig.url_for(environment: "production", role: "queue") %>
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *default
+    url: <%= DatabaseConfig.url_for(environment: "production", role: "cable") %>
+    migrations_paths: db/cable_migrate
