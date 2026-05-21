@@ -20,6 +20,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "option", text: "단문"
     assert_select "option", text: "비공개"
     assert_select "option", text: "초안"
+    assert_select "option", text: "연재중"
 
     get new_work_url(locale: :en)
 
@@ -27,6 +28,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "option", text: "Short form"
     assert_select "option", text: "Private"
     assert_select "option", text: "Draft"
+    assert_select "option", text: "Serializing"
   end
 
   test "creates updates and deletes a work" do

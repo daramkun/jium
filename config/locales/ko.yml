@@ -11,6 +11,7 @@ ko:
           invited_visibility: "일부 공개"
         statuses:
           draft: "초안"
+          serializing: "연재중"
           published: "게시됨"
           archived: "보관됨"
       share_invitation:

@@ -12,7 +12,7 @@ class Work < ApplicationRecord
 
   enum :work_type, { short_form: 0, novel: 1 }, default: :short_form
   enum :visibility, { private_visibility: 0, public_visibility: 1, invited_visibility: 2 }, default: :private_visibility
-  enum :status, { draft: 0, published: 1, archived: 2 }, default: :draft
+  enum :status, { draft: 0, serializing: 1, published: 2, archived: 3 }, default: :draft
 
   validates :title, presence: true, length: { maximum: 200 }
   validates :current_revision_number, numericality: { only_integer: true, greater_than_or_equal_to: 0 }

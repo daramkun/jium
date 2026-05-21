@@ -41,6 +41,7 @@ en:
           invited_visibility: "Invite only"
         statuses:
           draft: "Draft"
+          serializing: "Serializing"
           published: "Published"
           archived: "Archived"
       share_invitation:
