@@ -1,0 +1,22 @@
+<% content_for :title, "챕터 추가 - Jium" %>
+
+<main class="page-shell editor-shell">
+  <header class="page-heading">
+    <div>
+      <p><%= link_to @work.title, edit_work_path(@work) %></p>
+      <h1>챕터 추가</h1>
+    </div>
+    <nav>
+      <%= link_to "작품 편집", edit_work_path(@work), class: "button button--ghost" %>
+    </nav>
+  </header>
+
+  <section class="editor-section">
+    <h2>챕터 정보</h2>
+    <%= form_with model: [ @work, @chapter ], class: "inline-form" do |form| %>
+      <%= form.number_field :position, min: 1, required: true %>
+      <%= form.text_field :title, placeholder: "챕터 제목", required: true %>
+      <%= form.submit "챕터 추가", class: "button button--primary" %>
+    <% end %>
+  </section>
+</main>

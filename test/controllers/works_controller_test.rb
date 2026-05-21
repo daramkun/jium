@@ -123,10 +123,32 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h2", text: "챕터와 페이지"
     assert_select "a[href='#{edit_work_chapter_path(work, chapter)}']", text: "챕터 편집"
+    assert_select "a[href='#{new_work_chapter_path(work)}']", text: "챕터 추가"
+    assert_select "input[placeholder='챕터 제목']", count: 0
     assert_select "input[value='첫 페이지']", count: 0
   end
 
-  test "chapter edit screen manages pages separately" do
+  test "chapter new screen creates a chapter separately" do
+    work = create_work(user: @author, title: "Novel", work_type: :novel)
+    sign_in @author
+
+    get new_work_chapter_url(work)
+
+    assert_response :success
+    assert_select "h1", text: "챕터 추가"
+    assert_select "input[placeholder='챕터 제목']"
+
+    assert_difference -> { work.chapters.count }, 1 do
+      post work_chapters_url(work), params: {
+        chapter: { title: "새 챕터", position: 1 }
+      }
+    end
+
+    chapter = work.chapters.find_by!(title: "새 챕터")
+    assert_redirected_to edit_work_chapter_url(work, chapter)
+  end
+
+  test "chapter edit screen links to separate page creation" do
     work = create_work(user: @author, title: "Novel", work_type: :novel)
     chapter = work.chapters.create!(title: "1장", position: 1)
     page = work.pages.create!(chapter:, title: "첫 페이지", position: 1)
@@ -137,7 +159,29 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "input[value='1장']"
     assert_select "a[href='#{edit_work_page_path(work, page)}']", text: "페이지 편집"
+    assert_select "a[href='#{new_work_page_path(work, chapter_id: chapter.id)}']", text: "페이지 추가"
+    assert_select "input[placeholder='페이지 제목']", count: 0
+  end
+
+  test "page new screen creates a page separately" do
+    work = create_work(user: @author, title: "Novel", work_type: :novel)
+    chapter = work.chapters.create!(title: "1장", position: 1)
+    sign_in @author
+
+    get new_work_page_url(work, chapter_id: chapter.id)
+
+    assert_response :success
+    assert_select "h1", text: "페이지 추가"
     assert_select "input[placeholder='페이지 제목']"
+
+    assert_difference -> { chapter.pages.count }, 1 do
+      post work_pages_url(work), params: {
+        page: { chapter_id: chapter.id, title: "새 페이지", position: 1 }
+      }
+    end
+
+    page = chapter.pages.find_by!(title: "새 페이지")
+    assert_redirected_to edit_work_page_url(work, page)
   end
 
   test "page edit screen renders block editor" do

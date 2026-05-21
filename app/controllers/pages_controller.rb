@@ -3,6 +3,13 @@ class PagesController < ApplicationController
   before_action :set_work
   before_action :require_work_management
 
+  def new
+    redirect_to edit_work_path(@work), alert: "단문은 페이지를 직접 관리하지 않습니다." and return if @work.short_form?
+
+    @chapter = @work.chapters.find(params[:chapter_id])
+    @page = @work.pages.new(chapter: @chapter, position: @chapter.pages.count + 1)
+  end
+
   def edit
     @page = editable_page_scope.includes(content_blocks: :image_attachment).find(params[:id])
   end
@@ -12,6 +19,10 @@ class PagesController < ApplicationController
 
     page = @work.pages.create!(page_params)
     redirect_to edit_work_page_path(@work, page), notice: "페이지를 추가했습니다."
+  rescue ActiveRecord::RecordInvalid => e
+    @page = e.record
+    @chapter = @page.chapter
+    render :new, status: :unprocessable_entity
   end
 
   def update
@@ -20,6 +31,9 @@ class PagesController < ApplicationController
     page = @work.pages.find(params[:id])
     page.update!(page_params)
     redirect_to edit_work_page_path(@work, page), notice: "페이지를 저장했습니다."
+  rescue ActiveRecord::RecordInvalid => e
+    @page = e.record
+    render :edit, status: :unprocessable_entity
   end
 
   def destroy

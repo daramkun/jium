@@ -31,16 +31,10 @@
         </div>
         <nav>
           <%= link_to "페이지 편집", edit_work_page_path(@work, page), class: "button button--ghost" %>
-          <%= button_to "삭제", work_page_path(@work, page), method: :delete, class: "button button--ghost" %>
         </nav>
       </article>
     <% end %>
 
-    <%= form_with model: [ @work, Page.new(chapter: @chapter) ], class: "inline-form" do |form| %>
-      <%= form.hidden_field :chapter_id, value: @chapter.id %>
-      <%= form.text_field :title, placeholder: "페이지 제목", required: true %>
-      <%= form.number_field :position, value: @chapter.pages.count + 1, min: 1, required: true %>
-      <%= form.submit "페이지 추가", class: "button button--ghost" %>
-    <% end %>
+    <%= link_to "페이지 추가", new_work_page_path(@work, chapter_id: @chapter.id), class: "button button--ghost" %>
   </section>
 </main>

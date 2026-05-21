@@ -4,6 +4,10 @@ class ChaptersController < ApplicationController
   before_action :require_work_management
   before_action :reject_short_form_chapter_management
 
+  def new
+    @chapter = @work.chapters.new(position: @work.chapters.count + 1)
+  end
+
   def edit
     @chapter = @work.chapters.includes(pages: :content_blocks).find(params[:id])
   end
@@ -11,12 +15,18 @@ class ChaptersController < ApplicationController
   def create
     chapter = @work.chapters.create!(chapter_params)
     redirect_to edit_work_chapter_path(@work, chapter), notice: "챕터를 추가했습니다."
+  rescue ActiveRecord::RecordInvalid => e
+    @chapter = e.record
+    render :new, status: :unprocessable_entity
   end
 
   def update
     chapter = @work.chapters.find(params[:id])
     chapter.update!(chapter_params)
     redirect_to edit_work_chapter_path(@work, chapter), notice: "챕터를 저장했습니다."
+  rescue ActiveRecord::RecordInvalid => e
+    @chapter = e.record
+    render :edit, status: :unprocessable_entity
   end
 
   def destroy

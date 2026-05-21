@@ -25,16 +25,11 @@
           </div>
           <nav>
             <%= link_to "챕터 편집", edit_work_chapter_path(@work, chapter), class: "button button--ghost" %>
-            <%= button_to "삭제", work_chapter_path(@work, chapter), method: :delete, class: "button button--ghost" %>
           </nav>
         </article>
       <% end %>
 
-      <%= form_with model: [ @work, Chapter.new ], class: "inline-form" do |form| %>
-        <%= form.text_field :title, placeholder: "챕터 제목", required: true %>
-        <%= form.number_field :position, value: @work.chapters.count + 1, min: 1, required: true %>
-        <%= form.submit "챕터 추가", class: "button button--ghost" %>
-      <% end %>
+      <%= link_to "챕터 추가", new_work_chapter_path(@work), class: "button button--ghost" %>
     <% else %>
       <% page = @work.primary_page %>
       <% if page.present? %>
