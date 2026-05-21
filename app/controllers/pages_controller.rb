@@ -3,6 +3,10 @@ class PagesController < ApplicationController
   before_action :set_work
   before_action :require_work_management
 
+  def show
+    @page = @work.pages.includes(content_blocks: :image_attachment).find(params[:id])
+  end
+
   def new
     redirect_to edit_work_path(@work), alert: "단문은 페이지를 직접 관리하지 않습니다." and return if @work.short_form?
 
@@ -12,6 +16,7 @@ class PagesController < ApplicationController
 
   def edit
     @page = editable_page_scope.includes(content_blocks: :image_attachment).find(params[:id])
+    @document_html = PageDocument.to_html(@page)
   end
 
   def create
@@ -26,13 +31,17 @@ class PagesController < ApplicationController
   end
 
   def update
-    redirect_to edit_work_path(@work), alert: "단문은 페이지를 직접 관리하지 않습니다." and return if @work.short_form?
-
-    page = @work.pages.find(params[:id])
-    page.update!(page_params)
+    page = editable_page_scope.find(params[:id])
+    ActiveRecord::Base.transaction do
+      page.update!(page_params) if @work.novel?
+      PageDocument.apply!(page:, html: params[:document_html], user: current_user, image_upload: params[:image]) if params.key?(:document_html)
+      WorkRevisionRecorder.record!(work: @work, user: current_user, summary: "페이지 저장", changed_fields: %i[page content])
+    end
     redirect_to edit_work_page_path(@work, page), notice: "페이지를 저장했습니다."
-  rescue ActiveRecord::RecordInvalid => e
-    @page = e.record
+  rescue ActiveRecord::RecordInvalid, ArgumentError => e
+    @page = page || editable_page_scope.find(params[:id])
+    @document_html = params[:document_html]
+    @page.errors.add(:base, e.message) if e.is_a?(ArgumentError)
     render :edit, status: :unprocessable_entity
   end
 

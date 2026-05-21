@@ -1,0 +1,25 @@
+<% content_for :title, "#{@page.title} - Jium" %>
+
+<main class="reader-page" oncopy="return false" oncut="return false" ondragstart="return false" oncontextmenu="return false">
+  <article class="reader-work">
+    <header class="reader-header">
+      <p>
+        <%= link_to @work.title, work_path(@work) %>
+        <% if @work.novel? %>
+          / <%= @page.chapter.title %>
+        <% end %>
+      </p>
+      <h1><%= @page.title %></h1>
+      <nav>
+        <%= link_to "작품 상세", work_path(@work), class: "button button--ghost" %>
+        <%= link_to "페이지 편집", edit_work_page_path(@work, @page), class: "button button--ghost" %>
+      </nav>
+    </header>
+
+    <section class="reader-page-section">
+      <% @page.content_blocks.order(:position).each do |block| %>
+        <%= render_content_block(block) %>
+      <% end %>
+    </section>
+  </article>
+</main>

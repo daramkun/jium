@@ -14,6 +14,20 @@ export default class extends Controller {
     this.sync()
   }
 
+  block(event) {
+    event.preventDefault()
+    this.editorTarget.focus()
+    document.execCommand("formatBlock", false, event.params.name)
+    this.sync()
+  }
+
+  separator(event) {
+    event.preventDefault()
+    this.editorTarget.focus()
+    document.execCommand("insertHTML", false, "<hr><p><br></p>")
+    this.sync()
+  }
+
   sync() {
     this.inputTarget.value = this.editorTarget.innerHTML
   }

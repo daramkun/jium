@@ -13,38 +13,6 @@
   <%= render "form", work: @work, tag_names: @tag_names %>
 
   <section class="editor-section">
-    <h2><%= @work.short_form? ? "본문" : "챕터와 페이지" %></h2>
-
-    <% if @work.novel? %>
-      <% chapters = @work.chapters.includes(:pages).order(:position) %>
-      <% chapters.each do |chapter| %>
-        <article class="item-row">
-          <div>
-            <strong><%= chapter.position %>. <%= chapter.title %></strong>
-            <p><%= chapter.pages.size %>개 페이지</p>
-          </div>
-          <nav>
-            <%= link_to "챕터 편집", edit_work_chapter_path(@work, chapter), class: "button button--ghost" %>
-          </nav>
-        </article>
-      <% end %>
-
-      <%= link_to "챕터 추가", new_work_chapter_path(@work), class: "button button--ghost" %>
-    <% else %>
-      <% page = @work.primary_page %>
-      <% if page.present? %>
-        <article class="item-row">
-          <div>
-            <strong><%= page.title %></strong>
-            <p>단문 기본 페이지</p>
-          </div>
-          <%= link_to "본문 편집", edit_work_page_path(@work, page), class: "button button--ghost" %>
-        </article>
-      <% end %>
-    <% end %>
-  </section>
-
-  <section class="editor-section">
     <h2>일부공개 초대</h2>
     <%= form_with url: work_share_invitations_path(@work), class: "inline-form" do |form| %>
       <%= form.email_field :email, placeholder: "reader@example.com", required: true %>

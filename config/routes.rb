@@ -5,7 +5,7 @@ Rails.application.routes.draw do
   resource :session, only: [ :new, :create, :destroy ]
   resources :works do
     resources :chapters, only: [ :new, :edit, :create, :update, :destroy ]
-    resources :pages, only: [ :new, :edit, :create, :update, :destroy ]
+    resources :pages, only: [ :show, :new, :edit, :create, :update, :destroy ]
     resources :content_blocks, only: [ :create, :update, :destroy ]
     resources :share_invitations, only: [ :create, :destroy ]
     resources :work_revisions, only: [ :index ]

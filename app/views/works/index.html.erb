@@ -10,10 +10,11 @@
     <% @works.each do |work| %>
       <article class="item-row">
         <div>
-          <h2><%= link_to work.title, edit_work_path(work) %></h2>
+          <h2><%= link_to work.title, work_path(work) %></h2>
           <p><%= work.user.display_name %> · <%= enum_label(work, :work_type, work.work_type) %> · <%= enum_label(work, :visibility, work.visibility) %> · <%= enum_label(work, :status, work.status) %></p>
         </div>
         <nav>
+          <%= link_to "상세", work_path(work), class: "button button--ghost" %>
           <%= link_to "편집", edit_work_path(work), class: "button button--ghost" %>
           <%= link_to "읽기", reader_path(work), class: "button button--ghost" %>
         </nav>

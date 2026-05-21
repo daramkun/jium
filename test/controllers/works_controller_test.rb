@@ -49,6 +49,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     end
 
     work = Work.find_by!(title: "Draft")
+    assert_redirected_to work_url(work)
     assert_equal [ "daily", "essay" ], work.tags.order(:normalized_name).pluck(:normalized_name)
     assert_equal "본문", work.primary_page.title
     assert_equal "단문", work.default_chapter.title
@@ -69,23 +70,20 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "updates a page block body with inline rich text" do
+  test "updates page content through wysiwyg document html" do
     work = create_work(user: @author, title: "Draft")
-    block = work.primary_page.content_blocks.first
     sign_in @author
 
     assert_difference -> { work.work_revisions.count }, 1 do
-      patch work_content_block_url(work, block), params: {
-        content_block: {
-          block_type: "paragraph",
-          position: 1,
-          body: "Hello <strong>world</strong>"
-        }
+      patch work_page_url(work, work.primary_page), params: {
+        document_html: "<p>Hello <strong>world</strong></p><blockquote>Quote</blockquote><hr>"
       }
     end
 
     assert_redirected_to edit_work_page_url(work, work.primary_page)
-    assert_equal "Hello <strong>world</strong>", block.reload.body
+    blocks = work.primary_page.content_blocks.order(:position)
+    assert_equal [ "paragraph", "quote", "separator" ], blocks.pluck(:block_type)
+    assert_equal "Hello <strong>world</strong>", blocks.first.body
   end
 
   test "prevents another user from editing a work" do
@@ -98,32 +96,37 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to works_url
   end
 
-  test "short form edit screen links to default page editor" do
+  test "work detail page links short form page to read mode and edit separately" do
     work = create_work(user: @author, title: "Short")
     sign_in @author
 
-    get edit_work_url(work)
+    get work_url(work)
 
     assert_response :success
-    assert_select "h2", text: "본문"
+    assert_select "h2", text: "페이지"
     assert_select "input[placeholder='챕터 제목']", count: 0
-    assert_select "a[href='#{edit_work_page_path(work, work.primary_page)}']", text: "본문 편집"
+    assert_select "a[href='#{work_page_path(work, work.primary_page)}']", text: "본문"
+    assert_select "a[href='#{edit_work_page_path(work, work.primary_page)}']", text: "페이지 편집"
     assert_select "[contenteditable='true']", count: 0
   end
 
-  test "novel edit screen links to chapter editor" do
+  test "work detail page shows non-clickable chapters and page read links" do
     work = create_work(user: @author, title: "Novel", work_type: :novel)
     chapter = work.chapters.create!(title: "1장", position: 1)
     page = work.pages.create!(chapter:, title: "첫 페이지", position: 1)
     page.content_blocks.create!(block_type: :paragraph, position: 1, body: "본문")
     sign_in @author
 
-    get edit_work_url(work)
+    get work_url(work)
 
     assert_response :success
     assert_select "h2", text: "챕터와 페이지"
+    assert_select "a", text: "1장", count: 0
     assert_select "a[href='#{edit_work_chapter_path(work, chapter)}']", text: "챕터 편집"
     assert_select "a[href='#{new_work_chapter_path(work)}']", text: "챕터 추가"
+    assert_select "a[href='#{new_work_page_path(work, chapter_id: chapter.id)}']", text: "페이지 추가"
+    assert_select "a[href='#{work_page_path(work, page)}']", text: "1. 첫 페이지"
+    assert_select "a[href='#{edit_work_page_path(work, page)}']", text: "페이지 편집"
     assert_select "input[placeholder='챕터 제목']", count: 0
     assert_select "input[value='첫 페이지']", count: 0
   end
@@ -148,7 +151,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to edit_work_chapter_url(work, chapter)
   end
 
-  test "chapter edit screen links to separate page creation" do
+  test "chapter edit screen does not manage pages" do
     work = create_work(user: @author, title: "Novel", work_type: :novel)
     chapter = work.chapters.create!(title: "1장", position: 1)
     page = work.pages.create!(chapter:, title: "첫 페이지", position: 1)
@@ -158,8 +161,8 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "input[value='1장']"
-    assert_select "a[href='#{edit_work_page_path(work, page)}']", text: "페이지 편집"
-    assert_select "a[href='#{new_work_page_path(work, chapter_id: chapter.id)}']", text: "페이지 추가"
+    assert_select "a[href='#{edit_work_page_path(work, page)}']", count: 0
+    assert_select "a[href='#{new_work_page_path(work, chapter_id: chapter.id)}']", count: 0
     assert_select "input[placeholder='페이지 제목']", count: 0
   end
 
@@ -191,7 +194,21 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     get edit_work_page_url(work, work.primary_page)
 
     assert_response :success
-    assert_select "h2", text: "블록"
+    assert_select "h2", text: "본문"
     assert_select "[contenteditable='true']", count: 1
+    assert_select ".block-editor", count: 0
+  end
+
+  test "page show renders read mode with separate edit button" do
+    work = create_work(user: @author, title: "Short")
+    work.primary_page.content_blocks.first.update!(body: "Read <strong>mode</strong>")
+    sign_in @author
+
+    get work_page_url(work, work.primary_page)
+
+    assert_response :success
+    assert_select "strong", text: "mode"
+    assert_select "a[href='#{edit_work_page_path(work, work.primary_page)}']", text: "페이지 편집"
+    assert_select "[contenteditable='true']", count: 0
   end
 end

@@ -21,20 +21,4 @@
     <% end %>
   </section>
 
-  <section class="editor-section">
-    <h2>페이지</h2>
-    <% @chapter.pages.order(:position).each do |page| %>
-      <article class="item-row">
-        <div>
-          <strong><%= page.position %>. <%= page.title %></strong>
-          <p><%= page.content_blocks.count %>개 블록</p>
-        </div>
-        <nav>
-          <%= link_to "페이지 편집", edit_work_page_path(@work, page), class: "button button--ghost" %>
-        </nav>
-      </article>
-    <% end %>
-
-    <%= link_to "페이지 추가", new_work_page_path(@work, chapter_id: @chapter.id), class: "button button--ghost" %>
-  </section>
 </main>

@@ -1,0 +1,63 @@
+<% content_for :title, "#{@work.title} 상세 - Jium" %>
+
+<main class="page-shell editor-shell">
+  <header class="page-heading">
+    <h1><%= @work.title %></h1>
+    <nav>
+      <%= link_to "작품 편집", edit_work_path(@work), class: "button button--ghost" %>
+      <%= link_to "전체 읽기", reader_path(@work), class: "button button--ghost" %>
+      <%= link_to "수정 기록", work_work_revisions_path(@work), class: "button button--ghost" %>
+    </nav>
+  </header>
+
+  <section class="editor-section">
+    <h2><%= @work.short_form? ? "페이지" : "챕터와 페이지" %></h2>
+
+    <% if @work.novel? %>
+      <% @chapters.each do |chapter| %>
+        <article class="chapter-listing">
+          <header class="chapter-listing__header">
+            <div>
+              <strong><%= chapter.position %>. <%= chapter.title %></strong>
+              <p><%= chapter.pages.size %>개 페이지</p>
+            </div>
+            <nav>
+              <%= link_to "챕터 편집", edit_work_chapter_path(@work, chapter), class: "button button--ghost" %>
+              <%= link_to "페이지 추가", new_work_page_path(@work, chapter_id: chapter.id), class: "button button--ghost" %>
+            </nav>
+          </header>
+
+          <div class="item-list">
+            <% chapter.pages.order(:position).each do |page| %>
+              <article class="item-row">
+                <div>
+                  <h2><%= link_to "#{page.position}. #{page.title}", work_page_path(@work, page) %></h2>
+                  <p><%= page.content_blocks.count %>개 블록</p>
+                </div>
+                <nav>
+                  <%= link_to "읽기", work_page_path(@work, page), class: "button button--ghost" %>
+                  <%= link_to "페이지 편집", edit_work_page_path(@work, page), class: "button button--ghost" %>
+                </nav>
+              </article>
+            <% end %>
+          </div>
+        </article>
+      <% end %>
+
+      <%= link_to "챕터 추가", new_work_chapter_path(@work), class: "button button--primary" %>
+    <% else %>
+      <% if (page = @work.primary_page) %>
+        <article class="item-row">
+          <div>
+            <h2><%= link_to page.title, work_page_path(@work, page) %></h2>
+            <p>단문 기본 페이지</p>
+          </div>
+          <nav>
+            <%= link_to "읽기", work_page_path(@work, page), class: "button button--ghost" %>
+            <%= link_to "페이지 편집", edit_work_page_path(@work, page), class: "button button--ghost" %>
+          </nav>
+        </article>
+      <% end %>
+    <% end %>
+  </section>
+</main>

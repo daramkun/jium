@@ -8,7 +8,8 @@ class WorksController < ApplicationController
   end
 
   def show
-    redirect_to edit_work_path(@work)
+    WorkInitializer.ensure_default_structure!(@work)
+    @chapters = @work.chapters.includes(pages: :content_blocks).order(:position)
   end
 
   def new
@@ -26,7 +27,7 @@ class WorksController < ApplicationController
       WorkRevisionRecorder.record!(work: @work, user: current_user, summary: "작품 생성", changed_fields: %i[title tags cover content])
     end
 
-    redirect_to edit_work_path(@work), notice: "작품을 만들었습니다."
+    redirect_to work_path(@work), notice: "작품을 만들었습니다."
   rescue ActiveRecord::RecordInvalid, ArgumentError => e
     @work.errors.add(:base, e.message) if e.is_a?(ArgumentError)
     render :new, status: :unprocessable_entity

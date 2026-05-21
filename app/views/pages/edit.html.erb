@@ -4,7 +4,7 @@
   <header class="page-heading">
     <div>
       <p>
-        <%= link_to @work.title, edit_work_path(@work) %>
+        <%= link_to @work.title, work_path(@work) %>
         <% if @work.novel? %>
           / <%= link_to @page.chapter.title, edit_work_chapter_path(@work, @page.chapter) %>
         <% end %>
@@ -12,28 +12,43 @@
       <h1><%= @page.title %></h1>
     </div>
     <nav>
-      <%= link_to "읽기", reader_path(@work), class: "button button--ghost" %>
-      <%= link_to "작품 편집", edit_work_path(@work), class: "button button--ghost" %>
+      <%= link_to "읽기", work_page_path(@work, @page), class: "button button--ghost" %>
+      <%= link_to "작품 상세", work_path(@work), class: "button button--ghost" %>
       <% if @work.novel? %>
         <%= button_to "페이지 삭제", work_page_path(@work, @page), method: :delete, class: "button button--ghost" %>
       <% end %>
     </nav>
   </header>
 
-  <% if @work.novel? %>
-    <section class="editor-section">
-      <h2>페이지 정보</h2>
-      <%= form_with model: [ @work, @page ], class: "inline-form" do |form| %>
-        <%= form.hidden_field :chapter_id, value: @page.chapter_id %>
-        <%= form.number_field :position, min: 1, required: true %>
-        <%= form.text_field :title, required: true %>
-        <%= form.submit "페이지 저장", class: "button button--primary" %>
-      <% end %>
-    </section>
-  <% end %>
-
   <section class="editor-section">
-    <h2>블록</h2>
-    <%= render "works/page_blocks", work: @work, page: @page %>
+    <h2>본문</h2>
+    <%= form_with model: [ @work, @page ], class: "document-editor", multipart: true do |form| %>
+      <% if @work.novel? %>
+        <div class="inline-form">
+          <%= form.hidden_field :chapter_id, value: @page.chapter_id %>
+          <%= form.number_field :position, min: 1, required: true %>
+          <%= form.text_field :title, required: true %>
+        </div>
+      <% end %>
+
+      <div class="rich-text rich-text--document" data-controller="rich-text">
+        <div class="rich-text__toolbar">
+          <button type="button" class="button button--ghost" data-action="rich-text#format" data-rich-text-command-param="bold"><strong>B</strong></button>
+          <button type="button" class="button button--ghost" data-action="rich-text#format" data-rich-text-command-param="italic"><em>I</em></button>
+          <button type="button" class="button button--ghost" data-action="rich-text#block" data-rich-text-name-param="p">문단</button>
+          <button type="button" class="button button--ghost" data-action="rich-text#block" data-rich-text-name-param="blockquote">인용</button>
+          <button type="button" class="button button--ghost" data-action="rich-text#separator">구분자</button>
+        </div>
+        <div class="rich-text__editor rich-text__editor--document" contenteditable="true" data-rich-text-target="editor" data-action="input->rich-text#sync"><%= PageDocument.sanitize_document(@document_html) %></div>
+        <%= hidden_field_tag :document_html, "", data: { rich_text_target: "input" } %>
+      </div>
+
+      <div class="field">
+        <%= label_tag :image, "이미지 추가" %>
+        <%= file_field_tag :image, accept: ImageUploadValidator::ALLOWED_CONTENT_TYPES.join(",") %>
+      </div>
+
+      <%= form.submit "페이지 저장", class: "button button--primary" %>
+    <% end %>
   </section>
 </main>

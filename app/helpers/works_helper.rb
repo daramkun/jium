@@ -30,16 +30,6 @@ module WorksHelper
     end
   end
 
-  def content_block_label(block_type)
-    {
-      "paragraph" => "문단",
-      "image" => "이미지",
-      "separator" => "구분자",
-      "table" => "표",
-      "quote" => "인용"
-    }.fetch(block_type.to_s, block_type.to_s)
-  end
-
   def safe_inline_text(value)
     sanitize(value.to_s, tags: %w[strong em b i br], attributes: [])
   end
