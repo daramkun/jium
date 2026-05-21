@@ -8,7 +8,7 @@
   <%= form_with url: explore_index_path, method: :get, class: "inline-form" do |form| %>
     <%= form.search_field :q, value: params[:q], placeholder: "제목 검색" %>
     <%= form.text_field :tag, value: params[:tag], placeholder: "태그" %>
-    <%= form.select :work_type, [["전체 유형", ""], *Work.work_types.keys.map { |value| [ value, value ] }], selected: params[:work_type] %>
+    <%= form.select :work_type, [["전체 유형", ""], *enum_options_for(Work, :work_type)], selected: params[:work_type] %>
     <%= form.submit "검색", class: "button button--ghost" %>
   <% end %>
 

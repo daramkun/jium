@@ -29,3 +29,22 @@
 
 en:
   hello: "Hello world"
+  activerecord:
+    attributes:
+      work:
+        work_types:
+          short_form: "Short form"
+          novel: "Novel"
+        visibilities:
+          private_visibility: "Private"
+          public_visibility: "Public"
+          invited_visibility: "Invite only"
+        statuses:
+          draft: "Draft"
+          published: "Published"
+          archived: "Archived"
+      share_invitation:
+        statuses:
+          pending: "Pending"
+          accepted: "Accepted"
+          revoked: "Revoked"

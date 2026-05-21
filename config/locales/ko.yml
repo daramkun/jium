@@ -1,0 +1,20 @@
+ko:
+  activerecord:
+    attributes:
+      work:
+        work_types:
+          short_form: "단문"
+          novel: "소설"
+        visibilities:
+          private_visibility: "비공개"
+          public_visibility: "공개"
+          invited_visibility: "일부 공개"
+        statuses:
+          draft: "초안"
+          published: "게시됨"
+          archived: "보관됨"
+      share_invitation:
+        statuses:
+          pending: "대기 중"
+          accepted: "수락됨"
+          revoked: "취소됨"

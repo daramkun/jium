@@ -18,17 +18,17 @@
   <div class="field-grid">
     <div class="field">
       <%= form.label :work_type, "유형" %>
-      <%= form.select :work_type, Work.work_types.keys.map { |value| [ value, value ] } %>
+      <%= form.select :work_type, enum_options_for(Work, :work_type) %>
     </div>
 
     <div class="field">
       <%= form.label :visibility, "공개 범위" %>
-      <%= form.select :visibility, Work.visibilities.keys.map { |value| [ value, value ] } %>
+      <%= form.select :visibility, enum_options_for(Work, :visibility) %>
     </div>
 
     <div class="field">
       <%= form.label :status, "상태" %>
-      <%= form.select :status, Work.statuses.keys.map { |value| [ value, value ] } %>
+      <%= form.select :status, enum_options_for(Work, :status) %>
     </div>
   </div>
 

@@ -50,6 +50,23 @@ a {
   color: #565047;
 }
 
+.locale-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+}
+
+.locale-switch a {
+  color: #6a6258;
+  text-decoration: none;
+}
+
+.locale-switch a.is-active {
+  color: #244f3d;
+  font-weight: 800;
+}
+
 .button {
   display: inline-flex;
   align-items: center;

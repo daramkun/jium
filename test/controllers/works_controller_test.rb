@@ -11,6 +11,24 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_url
   end
 
+  test "new work form shows translated enum labels" do
+    sign_in @author
+
+    get new_work_url
+
+    assert_response :success
+    assert_select "option", text: "단문"
+    assert_select "option", text: "비공개"
+    assert_select "option", text: "초안"
+
+    get new_work_url(locale: :en)
+
+    assert_response :success
+    assert_select "option", text: "Short form"
+    assert_select "option", text: "Private"
+    assert_select "option", text: "Draft"
+  end
+
   test "creates updates and deletes a work" do
     sign_in @author
 

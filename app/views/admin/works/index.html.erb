@@ -8,11 +8,11 @@
       <article class="item-row">
         <div>
           <h2><%= work.title %></h2>
-          <p><%= work.user.email %> · <%= work.visibility %> · <%= work.status %></p>
+          <p><%= work.user.email %> · <%= enum_label(work, :visibility, work.visibility) %> · <%= enum_label(work, :status, work.status) %></p>
         </div>
         <%= form_with model: [ :admin, work ], class: "inline-form" do |form| %>
-          <%= form.select :visibility, Work.visibilities.keys.map { |value| [ value, value ] } %>
-          <%= form.select :status, Work.statuses.keys.map { |value| [ value, value ] } %>
+          <%= form.select :visibility, enum_options_for(Work, :visibility) %>
+          <%= form.select :status, enum_options_for(Work, :status) %>
           <%= form.submit "변경", class: "button button--ghost" %>
         <% end %>
       </article>

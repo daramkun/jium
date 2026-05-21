@@ -1,4 +1,20 @@
 module WorksHelper
+  def enum_options_for(model_class, enum_name)
+    model_class.public_send(enum_name.to_s.pluralize).keys.map do |value|
+      [ enum_label(model_class, enum_name, value), value ]
+    end
+  end
+
+  def enum_label(record_or_class, enum_name, value)
+    model_class = record_or_class.is_a?(Class) ? record_or_class : record_or_class.class
+    enum_key = enum_name.to_s.pluralize
+
+    t(
+      "activerecord.attributes.#{model_class.model_name.i18n_key}.#{enum_key}.#{value}",
+      default: value.to_s.humanize
+    )
+  end
+
   def render_content_block(block)
     case block.block_type
     when "paragraph"

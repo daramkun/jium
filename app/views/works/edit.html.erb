@@ -73,7 +73,7 @@
 
     <% @work.share_invitations.includes(:invitee).each do |invitation| %>
       <article class="item-row">
-        <span><%= invitation.invitee.email %> · <%= invitation.status %></span>
+        <span><%= invitation.invitee.email %> · <%= enum_label(invitation, :status, invitation.status) %></span>
         <%= button_to "삭제", work_share_invitation_path(@work, invitation), method: :delete, class: "button button--ghost" %>
       </article>
     <% end %>

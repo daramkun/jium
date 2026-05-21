@@ -5,9 +5,29 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
-  helper_method :current_user, :authenticated?
+  around_action :switch_locale
+
+  helper_method :current_user, :authenticated?, :available_locales
+
+  def default_url_options
+    I18n.locale == I18n.default_locale ? {} : { locale: I18n.locale }
+  end
 
   private
+
+  def switch_locale(&action)
+    I18n.with_locale(selected_locale, &action)
+  end
+
+  def selected_locale
+    requested_locale = params[:locale].presence&.to_sym
+    session[:locale] = requested_locale if available_locales.include?(requested_locale)
+    session[:locale].presence || I18n.default_locale
+  end
+
+  def available_locales
+    I18n.available_locales
+  end
 
   def current_user
     Current.user ||= User.find_by(id: session[:user_id]) if session[:user_id]

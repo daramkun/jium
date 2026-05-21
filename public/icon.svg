@@ -1,3 +1,10 @@
-<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="256" cy="256" r="256" fill="red"/>
+<svg width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="title">Jium</title>
+  <desc id="desc">A writing brush drawing the Korean consonant jieut.</desc>
+  <rect width="512" height="512" rx="112" fill="#f7f5f0"/>
+  <path d="M112 116h288c16 0 29 13 29 29v222c0 16-13 29-29 29H112c-16 0-29-13-29-29V145c0-16 13-29 29-29Z" fill="#fffdf8" stroke="#244f3d" stroke-width="22"/>
+  <path d="M171 177h173c12 0 22 10 22 22s-10 22-22 22h-62v85c0 37-29 67-66 67h-45c-12 0-22-10-22-22s10-22 22-22h45c12 0 22-10 22-23v-85h-67c-12 0-22-10-22-22s10-22 22-22Z" fill="#244f3d"/>
+  <path d="M337 300c36-36 71-53 80-44s-8 44-44 80c-17 17-36 31-52 38l-36 13 13-36c7-16 22-35 39-51Z" fill="#c05a2b"/>
+  <path d="M372 265l36 36" stroke="#fffdf8" stroke-width="15" stroke-linecap="round"/>
+  <circle cx="281" cy="389" r="11" fill="#244f3d"/>
 </svg>

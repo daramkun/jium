@@ -14,8 +14,8 @@
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
-    <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/icon.png" type="image/png">
     <link rel="apple-touch-icon" href="/icon.png">
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
@@ -28,6 +28,10 @@
       <%= link_to "Jium", root_path, class: "site-header__brand" %>
 
       <nav class="site-header__nav" aria-label="사용자 메뉴">
+        <span class="locale-switch" aria-label="언어 선택">
+          <%= link_to "한국어", url_for(locale: :ko), class: ("is-active" if I18n.locale == :ko) %>
+          <%= link_to "English", url_for(locale: :en), class: ("is-active" if I18n.locale == :en) %>
+        </span>
         <% if authenticated? %>
           <span><%= current_user.display_name %></span>
           <% if current_user.admin? %>
