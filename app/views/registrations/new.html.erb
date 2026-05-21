@@ -1,0 +1,42 @@
+<% content_for :title, "가입 - Jium" %>
+
+<main class="auth-page">
+  <section class="auth-panel">
+    <h1>가입</h1>
+
+    <%= form_with model: @user, url: registration_path, class: "auth-form" do |form| %>
+      <% if @user.errors.any? %>
+        <div class="form-errors">
+          <strong>입력값을 확인해 주세요.</strong>
+          <ul>
+            <% @user.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="field">
+        <%= form.label :email, "이메일" %>
+        <%= form.email_field :email, autocomplete: "email", required: true %>
+      </div>
+
+      <div class="field">
+        <%= form.label :display_name, "표시 이름" %>
+        <%= form.text_field :display_name, autocomplete: "name", required: true %>
+      </div>
+
+      <div class="field">
+        <%= form.label :password, "비밀번호" %>
+        <%= form.password_field :password, autocomplete: "new-password", required: true, minlength: 8 %>
+      </div>
+
+      <div class="field">
+        <%= form.label :password_confirmation, "비밀번호 확인" %>
+        <%= form.password_field :password_confirmation, autocomplete: "new-password", required: true, minlength: 8 %>
+      </div>
+
+      <%= form.submit "가입하기", class: "button button--primary" %>
+    <% end %>
+  </section>
+</main>

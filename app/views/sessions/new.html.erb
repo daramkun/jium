@@ -1,0 +1,21 @@
+<% content_for :title, "로그인 - Jium" %>
+
+<main class="auth-page">
+  <section class="auth-panel">
+    <h1>로그인</h1>
+
+    <%= form_with url: session_path, class: "auth-form" do |form| %>
+      <div class="field">
+        <%= form.label :email, "이메일" %>
+        <%= form.email_field :email, autocomplete: "email", required: true %>
+      </div>
+
+      <div class="field">
+        <%= form.label :password, "비밀번호" %>
+        <%= form.password_field :password, autocomplete: "current-password", required: true %>
+      </div>
+
+      <%= form.submit "로그인", class: "button button--primary" %>
+    <% end %>
+  </section>
+</main>
