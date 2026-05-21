@@ -275,6 +275,23 @@ a {
   gap: 0.75rem;
 }
 
+.chapter-editor,
+.page-editor {
+  display: grid;
+  gap: 1rem;
+  border-top: 1px solid #ddd7cc;
+  padding-top: 1rem;
+}
+
+.chapter-editor__header,
+.page-editor__header,
+.block-editor__item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 .editor-shell {
   display: grid;
   gap: 2rem;
@@ -292,25 +309,75 @@ a {
 .block-editor {
   display: grid;
   gap: 0.75rem;
-  margin-left: 1rem;
+  margin-left: 0;
   border-left: 2px solid #ddd7cc;
   padding-left: 1rem;
 }
 
-.block-editor__row {
+.block-editor__item,
+.block-editor__form {
   display: grid;
-  grid-template-columns: 8rem 1fr auto;
-  align-items: center;
   gap: 0.75rem;
 }
 
-.block-editor__row p {
-  margin: 0;
-  color: #565047;
+.block-editor__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
-.block-editor__form textarea {
+.block-editor__form input[type="text"],
+.block-editor__form input[type="number"],
+.block-editor__form select,
+.block-editor__form textarea,
+.block-editor__add-form textarea {
+  box-sizing: border-box;
+  border: 1px solid #c9c1b4;
+  border-radius: 6px;
+  background: #ffffff;
+  padding: 0.55rem 0.7rem;
+  color: #252525;
+  font: inherit;
+}
+
+.block-editor__form textarea,
+.block-editor__add-form textarea {
+  width: 100%;
   min-width: min(100%, 24rem);
+  resize: vertical;
+}
+
+.block-editor__image-preview,
+.reader-block--image img {
+  max-width: 100%;
+  border: 1px solid #ddd7cc;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.rich-text {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.rich-text__toolbar {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.rich-text__toolbar .button {
+  width: 2.5rem;
+  padding: 0;
+}
+
+.rich-text__editor {
+  min-height: 8rem;
+  box-sizing: border-box;
+  border: 1px solid #c9c1b4;
+  border-radius: 6px;
+  background: #ffffff;
+  padding: 0.8rem;
+  line-height: 1.8;
 }
 
 .reader-page {
@@ -345,7 +412,8 @@ a {
 }
 
 .reader-header p,
-.reader-page-section h2 {
+.reader-chapter h2,
+.reader-page-section h3 {
   color: #565047;
 }
 
@@ -478,7 +546,10 @@ a {
     grid-template-columns: 1fr;
   }
 
-  .block-editor__row {
-    grid-template-columns: 1fr;
+  .chapter-editor__header,
+  .page-editor__header,
+  .block-editor__item-header {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

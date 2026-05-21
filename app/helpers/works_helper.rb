@@ -26,8 +26,18 @@ module WorksHelper
     when "table"
       render_table_block(block)
     when "image"
-      tag.figure(tag.figcaption(safe_inline_text(block.body)), class: "reader-block reader-block--image")
+      render_image_block(block)
     end
+  end
+
+  def content_block_label(block_type)
+    {
+      "paragraph" => "문단",
+      "image" => "이미지",
+      "separator" => "구분자",
+      "table" => "표",
+      "quote" => "인용"
+    }.fetch(block_type.to_s, block_type.to_s)
   end
 
   def safe_inline_text(value)
@@ -41,5 +51,13 @@ module WorksHelper
         tag.tr { safe_join(row.map { |cell| tag.td(sanitize(cell.strip, tags: [], attributes: [])) }) }
       end)
     end
+  end
+
+  def render_image_block(block)
+    image = block.image_attachment
+    image_node = image.present? ? image_tag(image_attachment_path(image), alt: strip_tags(block.body.to_s)) : nil
+    caption = block.body.present? ? tag.figcaption(safe_inline_text(block.body)) : nil
+
+    tag.figure(safe_join([ image_node, caption ].compact), class: "reader-block reader-block--image")
   end
 end

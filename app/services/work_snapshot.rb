@@ -7,8 +7,7 @@ class WorkSnapshot
       status: work.status,
       cover_image_attachment_id: work.cover_image_attachment_id,
       tags: work.tags.order(:normalized_name).pluck(:name),
-      chapters: work.chapters.order(:position).map { |chapter| chapter_snapshot(chapter) },
-      pages: work.pages.where(chapter_id: nil).order(:position).map { |page| page_snapshot(page) }
+      chapters: work.chapters.order(:position).map { |chapter| chapter_snapshot(chapter) }
     }
   end
 
@@ -32,7 +31,8 @@ class WorkSnapshot
           block_type: block.block_type,
           position: block.position,
           body: block.body,
-          metadata: block.metadata
+          metadata: block.metadata,
+          image_attachment_id: block.image_attachment&.id
         }
       end
     }

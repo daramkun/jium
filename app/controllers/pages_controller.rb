@@ -4,16 +4,22 @@ class PagesController < ApplicationController
   before_action :require_work_management
 
   def create
+    redirect_to edit_work_path(@work), alert: "단문은 페이지를 직접 관리하지 않습니다." and return if @work.short_form?
+
     @work.pages.create!(page_params)
     redirect_to edit_work_path(@work), notice: "페이지를 추가했습니다."
   end
 
   def update
+    redirect_to edit_work_path(@work), alert: "단문은 페이지를 직접 관리하지 않습니다." and return if @work.short_form?
+
     @work.pages.find(params[:id]).update!(page_params)
     redirect_to edit_work_path(@work), notice: "페이지를 저장했습니다."
   end
 
   def destroy
+    redirect_to edit_work_path(@work), alert: "단문은 페이지를 직접 관리하지 않습니다." and return if @work.short_form?
+
     @work.pages.find(params[:id]).destroy!
     redirect_to edit_work_path(@work), notice: "페이지를 삭제했습니다."
   end

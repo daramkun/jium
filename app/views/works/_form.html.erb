@@ -42,12 +42,5 @@
     <%= file_field_tag :cover, accept: ImageUploadValidator::ALLOWED_CONTENT_TYPES.join(",") %>
   </div>
 
-  <% if work.persisted? && work.short_form? %>
-    <div class="field">
-      <%= label_tag :body, "본문" %>
-      <%= text_area_tag :body, work.primary_page&.content_blocks&.order(:position)&.first&.body, rows: 14 %>
-    </div>
-  <% end %>
-
   <%= form.submit work.persisted? ? "저장" : "만들기", class: "button button--primary" %>
 <% end %>

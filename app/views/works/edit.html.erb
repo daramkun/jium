@@ -13,54 +13,55 @@
   <%= render "form", work: @work, tag_names: @tag_names %>
 
   <section class="editor-section">
-    <h2>챕터와 페이지</h2>
+    <h2><%= @work.short_form? ? "본문" : "챕터와 페이지" %></h2>
 
-    <% @work.chapters.order(:position).each do |chapter| %>
-      <article class="item-row">
-        <strong><%= chapter.position %>. <%= chapter.title %></strong>
-        <%= button_to "삭제", work_chapter_path(@work, chapter), method: :delete, class: "button button--ghost" %>
-      </article>
-    <% end %>
+    <% chapters = @work.chapters.includes(pages: { content_blocks: :image_attachment }).order(:position) %>
 
-    <%= form_with model: [ @work, Chapter.new ], class: "inline-form" do |form| %>
-      <%= form.text_field :title, placeholder: "챕터 제목", required: true %>
-      <%= form.number_field :position, value: @work.chapters.count + 1, min: 1, required: true %>
-      <%= form.submit "챕터 추가", class: "button button--ghost" %>
-    <% end %>
+    <% if @work.novel? %>
+      <% chapters.each do |chapter| %>
+        <article class="chapter-editor">
+          <header class="chapter-editor__header">
+            <%= form_with model: [ @work, chapter ], class: "inline-form" do |form| %>
+              <%= form.number_field :position, min: 1, required: true %>
+              <%= form.text_field :title, required: true %>
+              <%= form.submit "챕터 저장", class: "button button--ghost" %>
+            <% end %>
+            <%= button_to "챕터 삭제", work_chapter_path(@work, chapter), method: :delete, class: "button button--ghost" %>
+          </header>
 
-    <% @work.pages.order(:chapter_id, :position).each do |page| %>
-      <article class="item-row">
-        <div>
-          <strong><%= page.position %>. <%= page.title %></strong>
-          <p><%= page.chapter&.title || "단문 기본 페이지" %></p>
-        </div>
-        <%= button_to "삭제", work_page_path(@work, page), method: :delete, class: "button button--ghost" %>
-      </article>
+          <% chapter.pages.order(:position).each do |page| %>
+            <article class="page-editor">
+              <header class="page-editor__header">
+                <%= form_with model: [ @work, page ], class: "inline-form" do |form| %>
+                  <%= form.hidden_field :chapter_id, value: chapter.id %>
+                  <%= form.number_field :position, min: 1, required: true %>
+                  <%= form.text_field :title, required: true %>
+                  <%= form.submit "페이지 저장", class: "button button--ghost" %>
+                <% end %>
+                <%= button_to "페이지 삭제", work_page_path(@work, page), method: :delete, class: "button button--ghost" %>
+              </header>
 
-      <div class="block-editor">
-        <% page.content_blocks.order(:position).each do |block| %>
-          <article class="block-editor__row">
-            <strong><%= block.position %>. <%= block.block_type %></strong>
-            <p><%= truncate(strip_tags(block.body.to_s), length: 80) %></p>
-            <%= button_to "삭제", work_content_block_path(@work, block), method: :delete, class: "button button--ghost" %>
-          </article>
-        <% end %>
+              <%= render "works/page_blocks", work: @work, page: page %>
+            </article>
+          <% end %>
 
-        <%= form_with url: work_content_blocks_path(@work), scope: :content_block, class: "inline-form block-editor__form" do |form| %>
-          <%= hidden_field_tag :page_id, page.id %>
-          <%= form.select :block_type, ContentBlock.block_types.keys.map { |value| [ value, value ] } %>
-          <%= form.number_field :position, value: page.content_blocks.count + 1, min: 1, required: true %>
-          <%= form.text_area :body, rows: 2, placeholder: "본문, 표 데이터, 이미지 설명" %>
-          <%= form.submit "블록 추가", class: "button button--ghost" %>
-        <% end %>
-      </div>
-    <% end %>
+          <%= form_with model: [ @work, Page.new(chapter: chapter) ], class: "inline-form" do |form| %>
+            <%= form.hidden_field :chapter_id, value: chapter.id %>
+            <%= form.text_field :title, placeholder: "페이지 제목", required: true %>
+            <%= form.number_field :position, value: chapter.pages.count + 1, min: 1, required: true %>
+            <%= form.submit "페이지 추가", class: "button button--ghost" %>
+          <% end %>
+        </article>
+      <% end %>
 
-    <%= form_with model: [ @work, Page.new ], class: "inline-form" do |form| %>
-      <%= form.text_field :title, placeholder: "페이지 제목", required: true %>
-      <%= form.number_field :position, value: @work.pages.count + 1, min: 1, required: true %>
-      <%= form.collection_select :chapter_id, @work.chapters.order(:position), :id, :title, include_blank: "챕터 없음" %>
-      <%= form.submit "페이지 추가", class: "button button--ghost" %>
+      <%= form_with model: [ @work, Chapter.new ], class: "inline-form" do |form| %>
+        <%= form.text_field :title, placeholder: "챕터 제목", required: true %>
+        <%= form.number_field :position, value: @work.chapters.count + 1, min: 1, required: true %>
+        <%= form.submit "챕터 추가", class: "button button--ghost" %>
+      <% end %>
+    <% else %>
+      <% page = @work.primary_page %>
+      <%= render "works/page_blocks", work: @work, page: page if page.present? %>
     <% end %>
   </section>
 

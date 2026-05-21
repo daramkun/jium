@@ -21,8 +21,12 @@ class Work < ApplicationRecord
   scope :publicly_visible, -> { public_visibility.where.not(status: :archived) }
   scope :latest, -> { order(Arel.sql("COALESCE(works.published_at, works.updated_at) DESC")) }
 
+  def default_chapter
+    chapters.order(:position).first
+  end
+
   def primary_page
-    pages.order(:position).first
+    pages.joins(:chapter).order("chapters.position ASC", "pages.position ASC").first
   end
 
   private

@@ -5,18 +5,29 @@ class ContentBlocksController < ApplicationController
 
   def create
     page = @work.pages.find(params[:page_id])
-    page.content_blocks.create!(content_block_params)
+    block = page.content_blocks.create!(content_block_params)
+    attach_body_image_if_present!(block)
+    WorkRevisionRecorder.record!(work: @work, user: current_user, summary: "블록 추가", changed_fields: %i[content])
     redirect_to edit_work_path(@work), notice: "블록을 추가했습니다."
+  rescue ActiveRecord::RecordInvalid, ArgumentError => e
+    redirect_to edit_work_path(@work), alert: e.message
   end
 
   def update
     block = ContentBlock.joins(:page).where(pages: { work_id: @work.id }).find(params[:id])
     block.update!(content_block_params)
+    attach_body_image_if_present!(block)
+    WorkRevisionRecorder.record!(work: @work, user: current_user, summary: "블록 저장", changed_fields: %i[content])
     redirect_to edit_work_path(@work), notice: "블록을 저장했습니다."
+  rescue ActiveRecord::RecordInvalid, ArgumentError => e
+    redirect_to edit_work_path(@work), alert: e.message
   end
 
   def destroy
-    ContentBlock.joins(:page).where(pages: { work_id: @work.id }).find(params[:id]).destroy!
+    block = ContentBlock.joins(:page).where(pages: { work_id: @work.id }).find(params[:id])
+    block.image_attachment&.mark_pending_delete!
+    block.destroy!
+    WorkRevisionRecorder.record!(work: @work, user: current_user, summary: "블록 삭제", changed_fields: %i[content])
     redirect_to edit_work_path(@work), notice: "블록을 삭제했습니다."
   end
 
@@ -34,5 +45,11 @@ class ContentBlocksController < ApplicationController
 
   def content_block_params
     params.require(:content_block).permit(:block_type, :position, :body, metadata: {})
+  end
+
+  def attach_body_image_if_present!(block)
+    return if params[:image].blank?
+
+    ImageAttachmentCreator.create_body!(user: current_user, work: @work, content_block: block, upload: params[:image])
   end
 end

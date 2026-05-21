@@ -39,9 +39,9 @@ class WorksController < ApplicationController
   def update
     ActiveRecord::Base.transaction do
       @work.update!(work_params)
+      WorkInitializer.ensure_default_structure!(@work)
       TagList.apply(@work, params[:tag_names])
       attach_cover_if_present!
-      update_primary_content!
       WorkRevisionRecorder.record!(work: @work, user: current_user, summary: "작품 저장", changed_fields: changed_fields)
     end
 
@@ -79,17 +79,8 @@ class WorksController < ApplicationController
     ImageAttachmentCreator.create_cover!(user: current_user, work: @work, upload: params[:cover])
   end
 
-  def update_primary_content!
-    return if params[:body].nil?
-
-    WorkInitializer.ensure_default_structure!(@work)
-    page = @work.primary_page
-    block = page.content_blocks.order(:position).first || page.content_blocks.build(block_type: :paragraph, position: 1)
-    block.update!(body: params[:body])
-  end
-
   def changed_fields
-    fields = %i[title tags cover content]
+    fields = %i[title tags cover]
     fields << :visibility if params.dig(:work, :visibility).present?
     fields
   end

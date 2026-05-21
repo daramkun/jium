@@ -11,13 +11,23 @@
       <p><%= @work.tags.order(:name).pluck(:name).join(", ") %></p>
     </header>
 
-    <% @pages.each do |page| %>
-      <section class="reader-page-section">
-        <h2><%= page.title %></h2>
-        <% page.content_blocks.order(:position).each do |block| %>
-          <%= render_content_block(block) %>
-        <% end %>
-      </section>
+    <% @chapters.each do |chapter| %>
+      <% unless @work.short_form? %>
+        <section class="reader-chapter">
+          <h2><%= chapter.title %></h2>
+        </section>
+      <% end %>
+
+      <% chapter.pages.order(:position).each do |page| %>
+        <section class="reader-page-section">
+          <% unless @work.short_form? %>
+            <h3><%= page.title %></h3>
+          <% end %>
+          <% page.content_blocks.order(:position).each do |block| %>
+            <%= render_content_block(block) %>
+          <% end %>
+        </section>
+      <% end %>
     <% end %>
   </article>
 </main>

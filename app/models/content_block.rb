@@ -2,7 +2,7 @@ class ContentBlock < ApplicationRecord
   attribute :metadata, :json, default: -> { {} }
 
   belongs_to :page
-  has_one :image_attachment, dependent: :nullify
+  has_one :image_attachment, -> { active }, dependent: :nullify
 
   enum :block_type, { paragraph: 0, image: 1, separator: 2, table: 3, quote: 4 }, default: :paragraph, prefix: :block
 

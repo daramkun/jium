@@ -51,23 +51,41 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     work = Work.find_by!(title: "Draft")
     assert_equal [ "daily", "essay" ], work.tags.order(:normalized_name).pluck(:normalized_name)
     assert_equal "본문", work.primary_page.title
+    assert_equal "단문", work.default_chapter.title
 
     patch work_url(work), params: {
       work: { title: "Published", visibility: "public_visibility", work_type: "short_form", status: "published" },
-      tag_names: "essay",
-      body: "Hello <strong>world</strong>"
+      tag_names: "essay"
     }
 
     assert_redirected_to edit_work_url(work)
     work.reload
     assert_equal "Published", work.title
     assert_predicate work, :public_visibility?
-    assert_equal "Hello <strong>world</strong>", work.primary_page.content_blocks.first.body
     assert_equal 2, work.work_revisions.count
 
     assert_difference -> { Work.count }, -1 do
       delete work_url(work)
     end
+  end
+
+  test "updates a page block body with inline rich text" do
+    work = create_work(user: @author, title: "Draft")
+    block = work.primary_page.content_blocks.first
+    sign_in @author
+
+    assert_difference -> { work.work_revisions.count }, 1 do
+      patch work_content_block_url(work, block), params: {
+        content_block: {
+          block_type: "paragraph",
+          position: 1,
+          body: "Hello <strong>world</strong>"
+        }
+      }
+    end
+
+    assert_redirected_to edit_work_url(work)
+    assert_equal "Hello <strong>world</strong>", block.reload.body
   end
 
   test "prevents another user from editing a work" do
@@ -78,5 +96,32 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     get edit_work_url(work)
 
     assert_redirected_to works_url
+  end
+
+  test "short form edit screen hides chapter controls and renders rich block editor" do
+    work = create_work(user: @author, title: "Short")
+    sign_in @author
+
+    get edit_work_url(work)
+
+    assert_response :success
+    assert_select "h2", text: "본문"
+    assert_select "input[placeholder='챕터 제목']", count: 0
+    assert_select "[contenteditable='true']", count: 1
+  end
+
+  test "novel edit screen renders chapter page hierarchy" do
+    work = create_work(user: @author, title: "Novel", work_type: :novel)
+    chapter = work.chapters.create!(title: "1장", position: 1)
+    page = work.pages.create!(chapter:, title: "첫 페이지", position: 1)
+    page.content_blocks.create!(block_type: :paragraph, position: 1, body: "본문")
+    sign_in @author
+
+    get edit_work_url(work)
+
+    assert_response :success
+    assert_select "h2", text: "챕터와 페이지"
+    assert_select "input[value='1장']"
+    assert_select "input[value='첫 페이지']"
   end
 end

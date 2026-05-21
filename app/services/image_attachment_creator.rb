@@ -27,4 +27,32 @@ class ImageAttachmentCreator
     work.update!(cover_image_attachment: attachment)
     attachment
   end
+
+  def self.create_body!(user:, work:, content_block:, upload:)
+    validation = ImageUploadValidator.call(upload)
+    raise ArgumentError, validation.error unless validation.valid?
+
+    key = "body/#{SecureRandom.uuid}-#{upload.original_filename}"
+    provider = ENV.fetch("JIUM_IMAGE_STORAGE_PROVIDER", "local")
+    ImageStorage.build(provider:).store(upload, key:)
+
+    if (previous_attachment = content_block.image_attachment)
+      previous_attachment.mark_pending_delete!
+      previous_attachment.update!(content_block: nil)
+    end
+    work.image_attachments.create!(
+      user:,
+      content_block:,
+      purpose: :body,
+      storage_provider: provider,
+      storage_key: key,
+      filename: upload.original_filename,
+      content_type: upload.content_type,
+      byte_size: upload.size,
+      original_content_type: upload.content_type,
+      original_byte_size: upload.size,
+      encoded_content_type: ENV["JIUM_REENCODE_IMAGES_TO_WEBP"] == "true" ? "image/webp" : upload.content_type,
+      encoding_status: ENV["JIUM_REENCODE_IMAGES_TO_WEBP"] == "true" ? :encoded : :original
+    )
+  end
 end

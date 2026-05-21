@@ -46,7 +46,8 @@ class WorkDomainModelsTest < ActiveSupport::TestCase
 
   test "content blocks preserve page order and allow draft text" do
     work = Work.create!(user: @author, title: "First")
-    page = Page.create!(work:, title: "Page", position: 1)
+    chapter = Chapter.create!(work:, title: "Chapter", position: 1)
+    page = Page.create!(work:, chapter:, title: "Page", position: 1)
     ContentBlock.create!(page:, block_type: :paragraph, position: 1, body: "Body")
 
     duplicate = ContentBlock.new(page:, block_type: :quote, position: 1, body: "Quote")
@@ -85,7 +86,8 @@ class WorkDomainModelsTest < ActiveSupport::TestCase
 
   test "cover images attach to a work only" do
     work = Work.create!(user: @author, title: "Covered")
-    page = Page.create!(work:, title: "Page", position: 1)
+    chapter = Chapter.create!(work:, title: "Chapter", position: 1)
+    page = Page.create!(work:, chapter:, title: "Page", position: 1)
     block = ContentBlock.create!(page:, block_type: :image, position: 1)
 
     invalid_cover = ImageAttachment.new(
@@ -103,6 +105,25 @@ class WorkDomainModelsTest < ActiveSupport::TestCase
 
     assert_not invalid_cover.valid?
     assert_includes invalid_cover.errors[:base], "cover images must attach to a work only"
+  end
+
+  test "short form default structure uses hidden chapter and page" do
+    work = Work.create!(user: @author, title: "Short", work_type: :short_form)
+
+    WorkInitializer.ensure_default_structure!(work)
+
+    assert_equal 1, work.chapters.count
+    assert_equal "단문", work.default_chapter.title
+    assert_equal work.default_chapter, work.primary_page.chapter
+    assert_equal "본문", work.primary_page.title
+  end
+
+  test "page requires chapter" do
+    work = Work.create!(user: @author, title: "First")
+    page = Page.new(work:, title: "Page", position: 1)
+
+    assert_not page.valid?
+    assert_includes page.errors[:chapter], "must exist"
   end
 
   test "share invitation validates owner inviter and unique invitee" do

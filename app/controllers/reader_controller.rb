@@ -6,6 +6,6 @@ class ReaderController < ApplicationController
       return
     end
 
-    @pages = @work.pages.includes(:content_blocks).order(:chapter_id, :position)
+    @chapters = @work.chapters.includes(pages: { content_blocks: :image_attachment }).order(:position)
   end
 end
