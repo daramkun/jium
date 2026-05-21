@@ -1,0 +1,23 @@
+<% content_for :title, "내 작품 - Jium" %>
+
+<main class="page-shell">
+  <header class="page-heading">
+    <h1>내 작품</h1>
+    <%= link_to "새 작품", new_work_path, class: "button button--primary" %>
+  </header>
+
+  <section class="item-list">
+    <% @works.each do |work| %>
+      <article class="item-row">
+        <div>
+          <h2><%= link_to work.title, edit_work_path(work) %></h2>
+          <p><%= work.user.display_name %> · <%= work.work_type %> · <%= work.visibility %> · <%= work.status %></p>
+        </div>
+        <nav>
+          <%= link_to "편집", edit_work_path(work), class: "button button--ghost" %>
+          <%= link_to "읽기", reader_path(work), class: "button button--ghost" %>
+        </nav>
+      </article>
+    <% end %>
+  </section>
+</main>

@@ -1,0 +1,81 @@
+<% content_for :title, "#{@work.title} 편집 - Jium" %>
+
+<main class="page-shell editor-shell">
+  <header class="page-heading">
+    <h1><%= @work.title %></h1>
+    <nav>
+      <%= link_to "읽기", reader_path(@work), class: "button button--ghost" %>
+      <%= link_to "수정 기록", work_work_revisions_path(@work), class: "button button--ghost" %>
+      <%= button_to "삭제", work_path(@work), method: :delete, class: "button button--ghost" %>
+    </nav>
+  </header>
+
+  <%= render "form", work: @work, tag_names: @tag_names %>
+
+  <section class="editor-section">
+    <h2>챕터와 페이지</h2>
+
+    <% @work.chapters.order(:position).each do |chapter| %>
+      <article class="item-row">
+        <strong><%= chapter.position %>. <%= chapter.title %></strong>
+        <%= button_to "삭제", work_chapter_path(@work, chapter), method: :delete, class: "button button--ghost" %>
+      </article>
+    <% end %>
+
+    <%= form_with model: [ @work, Chapter.new ], class: "inline-form" do |form| %>
+      <%= form.text_field :title, placeholder: "챕터 제목", required: true %>
+      <%= form.number_field :position, value: @work.chapters.count + 1, min: 1, required: true %>
+      <%= form.submit "챕터 추가", class: "button button--ghost" %>
+    <% end %>
+
+    <% @work.pages.order(:chapter_id, :position).each do |page| %>
+      <article class="item-row">
+        <div>
+          <strong><%= page.position %>. <%= page.title %></strong>
+          <p><%= page.chapter&.title || "단문 기본 페이지" %></p>
+        </div>
+        <%= button_to "삭제", work_page_path(@work, page), method: :delete, class: "button button--ghost" %>
+      </article>
+
+      <div class="block-editor">
+        <% page.content_blocks.order(:position).each do |block| %>
+          <article class="block-editor__row">
+            <strong><%= block.position %>. <%= block.block_type %></strong>
+            <p><%= truncate(strip_tags(block.body.to_s), length: 80) %></p>
+            <%= button_to "삭제", work_content_block_path(@work, block), method: :delete, class: "button button--ghost" %>
+          </article>
+        <% end %>
+
+        <%= form_with url: work_content_blocks_path(@work), scope: :content_block, class: "inline-form block-editor__form" do |form| %>
+          <%= hidden_field_tag :page_id, page.id %>
+          <%= form.select :block_type, ContentBlock.block_types.keys.map { |value| [ value, value ] } %>
+          <%= form.number_field :position, value: page.content_blocks.count + 1, min: 1, required: true %>
+          <%= form.text_area :body, rows: 2, placeholder: "본문, 표 데이터, 이미지 설명" %>
+          <%= form.submit "블록 추가", class: "button button--ghost" %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%= form_with model: [ @work, Page.new ], class: "inline-form" do |form| %>
+      <%= form.text_field :title, placeholder: "페이지 제목", required: true %>
+      <%= form.number_field :position, value: @work.pages.count + 1, min: 1, required: true %>
+      <%= form.collection_select :chapter_id, @work.chapters.order(:position), :id, :title, include_blank: "챕터 없음" %>
+      <%= form.submit "페이지 추가", class: "button button--ghost" %>
+    <% end %>
+  </section>
+
+  <section class="editor-section">
+    <h2>일부공개 초대</h2>
+    <%= form_with url: work_share_invitations_path(@work), class: "inline-form" do |form| %>
+      <%= form.email_field :email, placeholder: "reader@example.com", required: true %>
+      <%= form.submit "초대", class: "button button--ghost" %>
+    <% end %>
+
+    <% @work.share_invitations.includes(:invitee).each do |invitation| %>
+      <article class="item-row">
+        <span><%= invitation.invitee.email %> · <%= invitation.status %></span>
+        <%= button_to "삭제", work_share_invitation_path(@work, invitation), method: :delete, class: "button button--ghost" %>
+      </article>
+    <% end %>
+  </section>
+</main>

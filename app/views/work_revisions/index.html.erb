@@ -1,0 +1,19 @@
+<% content_for :title, "수정 기록 - Jium" %>
+
+<main class="page-shell">
+  <header class="page-heading">
+    <h1>수정 기록</h1>
+    <%= link_to "편집으로", edit_work_path(@work), class: "button button--ghost" %>
+  </header>
+
+  <section class="item-list">
+    <% @revisions.each do |revision| %>
+      <article class="item-row">
+        <div>
+          <h2>#<%= revision.revision_number %> <%= revision.summary %></h2>
+          <p><%= revision.user.display_name %> · <%= l revision.created_at, format: :long %> · <%= revision.changed_fields.join(", ") %></p>
+        </div>
+      </article>
+    <% end %>
+  </section>
+</main>
