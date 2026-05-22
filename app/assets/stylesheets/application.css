@@ -625,6 +625,13 @@ a:hover {
   padding: 0.6rem;
 }
 
+.work-detail .chapter-listing {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+}
+
 .compact-section-title {
   margin: 0;
   color: var(--muted);

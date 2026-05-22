@@ -168,7 +168,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     get work_url(work)
 
     assert_response :success
-    assert_select "h2", text: "챕터와 페이지"
+    assert_select "h2", text: "챕터와 페이지", count: 0
     assert_select "a", text: "1장", count: 0
     assert_select "a[href='#{edit_work_chapter_path(work, chapter)}']", text: "챕터 편집"
     assert_select "a[href='#{new_work_chapter_path(work)}']", text: "챕터 추가"
