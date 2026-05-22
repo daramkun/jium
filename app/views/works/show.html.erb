@@ -17,12 +17,7 @@
   </header>
 
   <section class="editor-section structure-panel">
-    <header class="section-heading">
-      <div>
-        <p>구성</p>
-        <h2><%= @work.short_form? ? "페이지" : "챕터와 페이지" %></h2>
-      </div>
-    </header>
+    <h2 class="compact-section-title"><%= @work.short_form? ? "페이지" : "챕터와 페이지" %></h2>
 
     <% if @work.novel? %>
       <div class="reorder-list" data-controller="reorder" data-reorder-confirm-message-value="챕터 순서를 변경할까요?">

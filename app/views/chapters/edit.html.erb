@@ -13,12 +13,6 @@
   </header>
 
   <section class="editor-section chapter-form-panel">
-    <header class="section-heading">
-      <div>
-        <p>구성 단위</p>
-        <h2>챕터 정보</h2>
-      </div>
-    </header>
     <%= form_with model: [ @work, @chapter ], class: "chapter-form" do |form| %>
       <div class="field">
         <%= form.label :title, "챕터 제목" %>
