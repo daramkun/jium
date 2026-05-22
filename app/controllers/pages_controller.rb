@@ -32,6 +32,12 @@ class PagesController < ApplicationController
 
   def update
     page = editable_page_scope.find(params[:id])
+    if reorder_request?
+      reorder_page!(page, params.dig(:page, :position).to_i)
+      redirect_to params[:return_to].presence || work_path(@work), notice: "페이지 순서를 변경했습니다."
+      return
+    end
+
     ActiveRecord::Base.transaction do
       page.update!(page_params) if @work.novel?
       PageDocument.apply!(page:, html: params[:document_html], user: current_user, image_upload: params[:image]) if params.key?(:document_html)
@@ -49,7 +55,7 @@ class PagesController < ApplicationController
     redirect_to edit_work_path(@work), alert: "단문은 페이지를 직접 관리하지 않습니다." and return if @work.short_form?
 
     @work.pages.find(params[:id]).destroy!
-    redirect_to edit_work_path(@work), notice: "페이지를 삭제했습니다."
+    redirect_to work_path(@work), notice: "페이지를 삭제했습니다."
   end
 
   private
@@ -71,13 +77,32 @@ class PagesController < ApplicationController
   end
 
   def page_params
-    params.require(:page).permit(:position, :chapter_id)
+    params.require(:page).permit(:chapter_id)
   end
 
   def page_create_params
-    permitted = params.require(:page).permit(:position, :chapter_id)
+    permitted = params.require(:page).permit(:chapter_id)
     chapter = @work.chapters.find(permitted[:chapter_id])
-    permitted[:position] = permitted[:position].presence || chapter.pages.count + 1
-    permitted
+    permitted.merge(position: chapter.pages.count + 1)
+  end
+
+  def reorder_request?
+    params.dig(:page, :position).present? && !params.key?(:document_html)
+  end
+
+  def reorder_page!(page, requested_position)
+    pages = page.chapter.pages.order(:position).to_a
+    reordered = reorder_records(pages, page, requested_position)
+
+    ActiveRecord::Base.transaction do
+      reordered.each_with_index { |record, index| record.update_columns(position: -(index + 1)) }
+      reordered.each_with_index { |record, index| record.update!(position: index + 1) }
+    end
+  end
+
+  def reorder_records(records, record, requested_position)
+    records.delete(record)
+    index = requested_position.clamp(1, records.size + 1) - 1
+    records.insert(index, record)
   end
 end

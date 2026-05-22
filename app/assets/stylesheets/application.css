@@ -261,6 +261,7 @@ a:hover {
 }
 
 .item-list,
+.reorder-list,
 .editor-section,
 .editor-form {
   display: grid;
@@ -268,6 +269,7 @@ a:hover {
 }
 
 .item-list,
+.reorder-list,
 .editor-form,
 .editor-section,
 .document-editor,
@@ -279,6 +281,7 @@ a:hover {
 }
 
 .item-row {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -289,6 +292,18 @@ a:hover {
   padding: 1rem 0;
   padding: 1rem;
   box-shadow: var(--shadow);
+}
+
+.reorder-item {
+  cursor: grab;
+}
+
+.reorder-item.is-dragging {
+  opacity: 0.55;
+}
+
+.reorder-form {
+  display: none;
 }
 
 .item-row h2 {

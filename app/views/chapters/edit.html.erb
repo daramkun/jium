@@ -15,7 +15,6 @@
   <section class="editor-section">
     <h2>챕터 정보</h2>
     <%= form_with model: [ @work, @chapter ], class: "inline-form" do |form| %>
-      <%= form.number_field :position, min: 1, required: true %>
       <%= form.text_field :title, required: true %>
       <%= form.submit "챕터 저장", class: "button button--primary" %>
     <% end %>

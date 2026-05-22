@@ -3,6 +3,8 @@ class Page < ApplicationRecord
   belongs_to :chapter
   has_many :content_blocks, dependent: :destroy
 
+  before_validation :assign_work_from_chapter
+
   validates :position, numericality: { only_integer: true, greater_than: 0 }
   validates :position, uniqueness: { scope: [ :work_id, :chapter_id ] }
   validate :chapter_belongs_to_work
@@ -12,6 +14,10 @@ class Page < ApplicationRecord
   end
 
   private
+
+  def assign_work_from_chapter
+    self.work ||= chapter&.work
+  end
 
   def chapter_belongs_to_work
     return if chapter.blank? || chapter.work_id == work_id

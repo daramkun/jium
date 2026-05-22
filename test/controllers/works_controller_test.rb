@@ -141,6 +141,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: "챕터 추가"
     assert_select "input[placeholder='챕터 제목']"
+    assert_select "input[type='number']", count: 0
 
     assert_difference -> { work.chapters.count }, 1 do
       post work_chapters_url(work), params: {
@@ -170,6 +171,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
   test "page new screen creates a page separately" do
     work = create_work(user: @author, title: "Novel", work_type: :novel)
     chapter = work.chapters.create!(title: "1장", position: 1)
+    chapter.pages.create!(position: 1)
     sign_in @author
 
     get new_work_page_url(work, chapter_id: chapter.id)
@@ -177,6 +179,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: "페이지 추가"
     assert_select "input[placeholder='페이지 제목']", count: 0
+    assert_select "input[type='number']", count: 0
 
     assert_difference -> { chapter.pages.count }, 1 do
       post work_pages_url(work), params: {
@@ -184,9 +187,41 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
       }
     end
 
-    page = chapter.pages.find_by!(position: 1)
-    assert_equal "1장 1", page.display_title
+    page = chapter.pages.find_by!(position: 2)
+    assert_equal "1장 2", page.display_title
     assert_redirected_to edit_work_page_url(work, page)
+  end
+
+  test "chapter order can be changed by patching position" do
+    work = create_work(user: @author, title: "Novel", work_type: :novel)
+    first = work.chapters.create!(title: "1장", position: 1)
+    second = work.chapters.create!(title: "2장", position: 2)
+    sign_in @author
+
+    patch work_chapter_url(work, second), params: {
+      chapter: { position: 1 },
+      return_to: work_path(work)
+    }
+
+    assert_redirected_to work_url(work)
+    assert_equal [ second, first ], work.chapters.order(:position).to_a
+  end
+
+  test "page order can be changed by patching position" do
+    work = create_work(user: @author, title: "Novel", work_type: :novel)
+    chapter = work.chapters.create!(title: "1장", position: 1)
+    first = chapter.pages.create!(position: 1)
+    second = chapter.pages.create!(position: 2)
+    sign_in @author
+
+    patch work_page_url(work, second), params: {
+      page: { position: 1 },
+      return_to: work_path(work)
+    }
+
+    assert_redirected_to work_url(work)
+    assert_equal [ second, first ], chapter.pages.order(:position).to_a
+    assert_equal "1장 1", second.reload.display_title
   end
 
   test "page edit screen renders block editor" do
@@ -199,6 +234,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "본문"
     assert_select "[contenteditable='true']", count: 1
     assert_select ".block-editor", count: 0
+    assert_select "input[type='number']", count: 0
   end
 
   test "page show renders read mode with separate edit button" do

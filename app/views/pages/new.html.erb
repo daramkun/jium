@@ -18,7 +18,6 @@
     <h2>페이지 정보</h2>
     <%= form_with model: [ @work, @page ], class: "inline-form" do |form| %>
       <%= form.hidden_field :chapter_id, value: @chapter.id %>
-      <%= form.number_field :position, min: 1, required: true %>
       <%= form.submit "페이지 추가", class: "button button--primary" %>
     <% end %>
   </section>

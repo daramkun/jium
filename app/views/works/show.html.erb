@@ -17,8 +17,14 @@
     <h2><%= @work.short_form? ? "페이지" : "챕터와 페이지" %></h2>
 
     <% if @work.novel? %>
-      <% @chapters.each do |chapter| %>
-        <article class="chapter-listing">
+      <div class="reorder-list" data-controller="reorder" data-reorder-confirm-message-value="챕터 순서를 변경할까요?">
+        <% @chapters.each do |chapter| %>
+        <article class="chapter-listing reorder-item" draggable="true" data-reorder-target="item" data-reorder-position="<%= chapter.position %>" data-action="dragstart->reorder#dragstart dragend->reorder#dragend dragover->reorder#dragover drop->reorder#drop">
+          <%= form_with model: [ @work, chapter ], html: { class: "reorder-form" }, data: { reorder_target: "form" } do |form| %>
+            <%= form.hidden_field :position, value: chapter.position, data: { reorder_target: "position" } %>
+            <%= hidden_field_tag :return_to, work_path(@work) %>
+          <% end %>
+
           <header class="chapter-listing__header">
             <div>
               <strong><%= chapter.position %>. <%= chapter.title %></strong>
@@ -30,9 +36,14 @@
             </nav>
           </header>
 
-          <div class="item-list">
+          <div class="item-list" data-controller="reorder" data-reorder-confirm-message-value="페이지 순서를 변경할까요?">
             <% chapter.pages.order(:position).each do |page| %>
-              <article class="item-row">
+              <article class="item-row reorder-item" draggable="true" data-reorder-target="item" data-reorder-position="<%= page.position %>" data-action="dragstart->reorder#dragstart dragend->reorder#dragend dragover->reorder#dragover drop->reorder#drop">
+                <%= form_with model: [ @work, page ], html: { class: "reorder-form" }, data: { reorder_target: "form" } do |form| %>
+                  <%= form.hidden_field :position, value: page.position, data: { reorder_target: "position" } %>
+                  <%= hidden_field_tag :return_to, work_path(@work) %>
+                <% end %>
+
                 <div>
                   <h2><%= link_to page.display_title, work_page_path(@work, page) %></h2>
                   <p><%= page.content_blocks.count %>개 블록</p>
@@ -45,7 +56,8 @@
             <% end %>
           </div>
         </article>
-      <% end %>
+        <% end %>
+      </div>
     <% else %>
       <% if (page = @work.primary_page) %>
         <article class="item-row">
