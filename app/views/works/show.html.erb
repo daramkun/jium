@@ -54,6 +54,10 @@
         </article>
         <% end %>
       </div>
+      <nav class="pagination" aria-label="챕터 페이지">
+        <%= link_to "이전", work_path(@work, page: @page - 1), class: "button button--ghost" if @page > 1 %>
+        <%= link_to "다음", work_path(@work, page: @page + 1), class: "button button--ghost" if @has_next_page %>
+      </nav>
     <% else %>
       <% if (page = @work.primary_page) %>
         <article class="item-row">

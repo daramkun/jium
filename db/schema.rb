@@ -10,7 +10,17 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_22_001000) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_22_002000) do
+  create_table "author_favorites", force: :cascade do |t|
+    t.integer "author_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["author_id"], name: "index_author_favorites_on_author_id"
+    t.index ["user_id", "author_id"], name: "index_author_favorites_on_user_id_and_author_id", unique: true
+    t.index ["user_id"], name: "index_author_favorites_on_user_id"
+  end
+
   create_table "chapters", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "position", null: false
@@ -95,6 +105,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_001000) do
     t.string "display_name", null: false
     t.string "email", null: false
     t.string "password_digest"
+    t.string "preferred_locale"
     t.string "provider"
     t.string "provider_uid"
     t.integer "role", default: 0, null: false
@@ -142,6 +153,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_001000) do
     t.index ["user_id"], name: "index_works_on_user_id"
   end
 
+  add_foreign_key "author_favorites", "users"
+  add_foreign_key "author_favorites", "users", column: "author_id"
   add_foreign_key "chapters", "works"
   add_foreign_key "content_blocks", "pages"
   add_foreign_key "image_attachments", "content_blocks"

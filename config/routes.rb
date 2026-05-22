@@ -3,6 +3,13 @@ Rails.application.routes.draw do
 
   resource :registration, only: [ :new, :create ]
   resource :session, only: [ :new, :create, :destroy ]
+  resource :settings, only: [ :show, :update, :destroy ]
+  resources :authors, only: [ :index ] do
+    collection do
+      get :favorites
+    end
+    resource :favorite, only: [ :create, :destroy ], controller: :author_favorites
+  end
   resources :works do
     resources :chapters, only: [ :new, :edit, :create, :update, :destroy ]
     resources :pages, only: [ :show, :new, :edit, :create, :update, :destroy ]

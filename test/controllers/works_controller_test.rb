@@ -120,6 +120,23 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to works_url
   end
 
+  test "work index is paginated" do
+    12.times { |index| create_work(user: @author, title: "Work #{index}") }
+    sign_in @author
+
+    get works_url
+
+    assert_response :success
+    assert_select ".item-row", count: 10
+    assert_select ".pagination a", text: "다음"
+
+    get works_url(page: 2)
+
+    assert_response :success
+    assert_select ".item-row", count: 2
+    assert_select ".pagination a", text: "이전"
+  end
+
   test "short form work show redirects to primary page read mode" do
     work = create_work(user: @author, title: "Short")
     sign_in @author
@@ -162,6 +179,24 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", text: /블록/, count: 0
     assert_select "input[placeholder='챕터 제목']", count: 0
     assert_select "input[value='1장 1']", count: 0
+  end
+
+  test "work detail chapters are paginated" do
+    work = create_work(user: @author, title: "Novel", work_type: :novel)
+    7.times { |index| work.chapters.create!(title: "#{index + 1}장", position: index + 1) }
+    sign_in @author
+
+    get work_url(work)
+
+    assert_response :success
+    assert_select ".chapter-listing", count: 5
+    assert_select ".pagination a", text: "다음"
+
+    get work_url(work, page: 2)
+
+    assert_response :success
+    assert_select ".chapter-listing", count: 2
+    assert_select ".pagination a", text: "이전"
   end
 
   test "chapter new screen creates a chapter separately" do

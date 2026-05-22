@@ -4,6 +4,9 @@ class User < ApplicationRecord
   has_many :work_revisions, dependent: :destroy
   has_many :sent_share_invitations, class_name: "ShareInvitation", foreign_key: :inviter_id, dependent: :destroy, inverse_of: :inviter
   has_many :received_share_invitations, class_name: "ShareInvitation", foreign_key: :invitee_id, dependent: :destroy, inverse_of: :invitee
+  has_many :author_favorites, dependent: :destroy
+  has_many :favorite_authors, through: :author_favorites, source: :author
+  has_many :favorited_by_relationships, class_name: "AuthorFavorite", foreign_key: :author_id, dependent: :destroy, inverse_of: :author
 
   has_secure_password validations: false
 
@@ -16,6 +19,7 @@ class User < ApplicationRecord
   validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :email, uniqueness: { case_sensitive: false }
   validates :display_name, presence: true, length: { maximum: 80 }
+  validates :preferred_locale, inclusion: { in: I18n.available_locales.map(&:to_s) }, allow_blank: true
   validates :password, length: { minimum: 8 }, allow_nil: true
   validates :password, confirmation: true
   validates :password_digest, presence: true, unless: :external_provider_account?

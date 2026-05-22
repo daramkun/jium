@@ -30,7 +30,7 @@ class ApplicationController < ActionController::Base
   def selected_locale
     requested_locale = params[:locale].presence&.to_sym
     session[:locale] = requested_locale if available_locales.include?(requested_locale)
-    session[:locale].presence || browser_locale || I18n.default_locale
+    session[:locale].presence || current_user&.preferred_locale&.to_sym || browser_locale || I18n.default_locale
   end
 
   def available_locales

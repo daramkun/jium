@@ -1,0 +1,34 @@
+<% content_for :title, "작성자 - Jium" %>
+
+<main class="page-shell">
+  <header class="page-heading">
+    <h1><%= action_name == "favorites" ? "찜한 작성자" : "작성자" %></h1>
+    <nav>
+      <%= link_to "작성자 검색", authors_path, class: "button button--ghost" %>
+      <%= link_to "찜한 작성자", favorites_authors_path, class: "button button--ghost" if authenticated? %>
+    </nav>
+  </header>
+
+  <%= form_with url: authors_path, method: :get, class: "inline-form explore-filter" do |form| %>
+    <%= form.search_field :q, value: params[:q], placeholder: "작성자 이름 또는 이메일" %>
+    <%= form.submit "검색", class: "button button--ghost" %>
+  <% end %>
+
+  <section class="item-list">
+    <% @authors.each do |author| %>
+      <article class="item-row">
+        <div>
+          <h2><%= link_to author.display_name, explore_index_path(author_id: author.id) %></h2>
+          <p><%= author.public_works_count %>개 공개 작품</p>
+        </div>
+        <% if authenticated? && author != current_user %>
+          <% if @favorite_author_ids.include?(author.id) %>
+            <%= button_to "찜 해제", author_favorite_path(author), method: :delete, class: "button button--ghost" %>
+          <% else %>
+            <%= button_to "찜", author_favorite_path(author), class: "button button--primary" %>
+          <% end %>
+        <% end %>
+      </article>
+    <% end %>
+  </section>
+</main>

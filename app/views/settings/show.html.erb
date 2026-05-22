@@ -1,0 +1,22 @@
+<% content_for :title, "설정 - Jium" %>
+
+<main class="page-shell editor-shell">
+  <header class="page-heading">
+    <h1>설정</h1>
+  </header>
+
+  <section class="editor-section">
+    <h2>화면 표시</h2>
+    <%= form_with model: current_user, url: settings_path, method: :patch, class: "inline-form" do |form| %>
+      <%= form.label :preferred_locale, "표시 언어" %>
+      <%= form.select :preferred_locale, available_locales.map { |locale| [ locale == :ko ? "한국어" : "English", locale ] }, include_blank: "브라우저 언어 사용" %>
+      <%= form.submit "저장", class: "button button--primary" %>
+    <% end %>
+  </section>
+
+  <section class="editor-section">
+    <h2>계정</h2>
+    <p class="settings-note">탈퇴하면 계정과 작성한 작품이 삭제됩니다.</p>
+    <%= button_to "탈퇴", settings_path, method: :delete, class: "button button--ghost" %>
+  </section>
+</main>

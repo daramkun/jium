@@ -21,4 +21,9 @@
       </article>
     <% end %>
   </section>
+
+  <nav class="pagination" aria-label="작품 페이지">
+    <%= link_to "이전", works_path(page: @page - 1), class: "button button--ghost" if @page > 1 %>
+    <%= link_to "다음", works_path(page: @page + 1), class: "button button--ghost" if @has_next_page %>
+  </nav>
 </main>
