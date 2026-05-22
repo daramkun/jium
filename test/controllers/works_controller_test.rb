@@ -124,6 +124,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", text: "1장", count: 0
     assert_select "a[href='#{edit_work_chapter_path(work, chapter)}']", text: "챕터 편집"
     assert_select "a[href='#{new_work_chapter_path(work)}']", text: "챕터 추가"
+    assert_select ".page-heading .button--small[href='#{new_work_chapter_path(work)}']", text: "챕터 추가"
     assert_select "a[href='#{new_work_page_path(work, chapter_id: chapter.id)}']", text: "페이지 추가"
     assert_select "a[href='#{work_page_path(work, page)}']", text: "1. 첫 페이지"
     assert_select "a[href='#{edit_work_page_path(work, page)}']", text: "페이지 편집"
@@ -175,15 +176,15 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: "페이지 추가"
-    assert_select "input[placeholder='페이지 제목']"
+    assert_select "input[placeholder='페이지 제목']", count: 0
 
     assert_difference -> { chapter.pages.count }, 1 do
       post work_pages_url(work), params: {
-        page: { chapter_id: chapter.id, title: "새 페이지", position: 1 }
+        page: { chapter_id: chapter.id, title: "무시될 제목", position: 1 }
       }
     end
 
-    page = chapter.pages.find_by!(title: "새 페이지")
+    page = chapter.pages.find_by!(title: "1장 1")
     assert_redirected_to edit_work_page_url(work, page)
   end
 

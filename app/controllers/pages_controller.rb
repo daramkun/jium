@@ -22,7 +22,7 @@ class PagesController < ApplicationController
   def create
     redirect_to edit_work_path(@work), alert: "단문은 페이지를 직접 관리하지 않습니다." and return if @work.short_form?
 
-    page = @work.pages.create!(page_params)
+    page = @work.pages.create!(page_create_params)
     redirect_to edit_work_page_path(@work, page), notice: "페이지를 추가했습니다."
   rescue ActiveRecord::RecordInvalid => e
     @page = e.record
@@ -72,5 +72,12 @@ class PagesController < ApplicationController
 
   def page_params
     params.require(:page).permit(:title, :position, :chapter_id)
+  end
+
+  def page_create_params
+    permitted = params.require(:page).permit(:position, :chapter_id)
+    chapter = @work.chapters.find(permitted[:chapter_id])
+    position = permitted[:position].presence || chapter.pages.count + 1
+    permitted.merge(title: "#{chapter.title} #{position}")
   end
 end
