@@ -96,7 +96,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to works_url
   end
 
-  test "work detail page links short form page to read mode and edit separately" do
+  test "work detail page links short form page title to read mode only" do
     work = create_work(user: @author, title: "Short")
     sign_in @author
 
@@ -106,7 +106,8 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "페이지"
     assert_select "input[placeholder='챕터 제목']", count: 0
     assert_select "a[href='#{work_page_path(work, work.primary_page)}']", text: "단문 1"
-    assert_select "a[href='#{edit_work_page_path(work, work.primary_page)}']", text: "페이지 편집"
+    assert_select "a[href='#{edit_work_page_path(work, work.primary_page)}']", text: "페이지 편집", count: 0
+    assert_select "p", text: /블록/, count: 0
     assert_select "[contenteditable='true']", count: 0
   end
 
@@ -127,7 +128,8 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".page-heading .button--small[href='#{new_work_chapter_path(work)}']", text: "챕터 추가"
     assert_select "a[href='#{new_work_page_path(work, chapter_id: chapter.id)}']", text: "페이지 추가"
     assert_select "a[href='#{work_page_path(work, page)}']", text: "1장 1"
-    assert_select "a[href='#{edit_work_page_path(work, page)}']", text: "페이지 편집"
+    assert_select "a[href='#{edit_work_page_path(work, page)}']", text: "페이지 편집", count: 0
+    assert_select "p", text: /블록/, count: 0
     assert_select "input[placeholder='챕터 제목']", count: 0
     assert_select "input[value='1장 1']", count: 0
   end
