@@ -1,11 +1,14 @@
 <% content_for :title, "공개 탐색 - Jium" %>
 
-<main class="page-shell">
-  <header class="page-heading">
-    <h1>공개 탐색</h1>
+<main class="page-shell explore-shell">
+  <header class="page-heading explore-heading">
+    <div>
+      <p>Jium</p>
+      <h1>공개 탐색</h1>
+    </div>
   </header>
 
-  <%= form_with url: explore_index_path, method: :get, class: "inline-form" do |form| %>
+  <%= form_with url: explore_index_path, method: :get, class: "inline-form explore-filter" do |form| %>
     <%= form.search_field :q, value: params[:q], placeholder: "제목 검색" %>
     <%= form.text_field :tag, value: params[:tag], placeholder: "태그" %>
     <%= form.select :work_type, [["전체 유형", ""], *enum_options_for(Work, :work_type)], selected: params[:work_type] %>
@@ -14,7 +17,7 @@
 
   <section class="item-list">
     <% @works.each do |work| %>
-      <article class="item-row">
+      <article class="item-row work-card">
         <div>
           <h2><%= link_to work.title, reader_path(work) %></h2>
           <p><%= work.user.display_name %> · <%= work.tags.map(&:name).join(", ") %></p>

@@ -1,8 +1,11 @@
 <% content_for :title, "#{@work.title} 편집 - Jium" %>
 
 <main class="page-shell editor-shell">
-  <header class="page-heading">
-    <h1><%= @work.title %></h1>
+  <header class="page-heading work-hero">
+    <div>
+      <p>작품 편집</p>
+      <h1><%= @work.title %></h1>
+    </div>
     <nav>
       <%= link_to "읽기", reader_path(@work), class: "button button--ghost" %>
       <%= link_to "수정 기록", work_work_revisions_path(@work), class: "button button--ghost" %>
@@ -12,8 +15,13 @@
 
   <%= render "form", work: @work, tag_names: @tag_names %>
 
-  <section class="editor-section">
-    <h2>일부공개 초대</h2>
+  <section class="editor-section invite-panel">
+    <header class="section-heading">
+      <div>
+        <p>공유</p>
+        <h2>일부공개 초대</h2>
+      </div>
+    </header>
     <%= form_with url: work_share_invitations_path(@work), class: "inline-form" do |form| %>
       <%= form.email_field :email, placeholder: "reader@example.com", required: true %>
       <%= form.submit "초대", class: "button button--ghost" %>

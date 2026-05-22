@@ -24,6 +24,7 @@
   --danger-bg: #f7e5e1;
   --success-bg: #e4f1e9;
   --shadow: 0 1px 2px rgba(25, 34, 29, 0.06);
+  --shadow-strong: 0 12px 35px rgba(25, 34, 29, 0.09);
   --content-width: 64rem;
   --reader-width: 42rem;
 }
@@ -296,6 +297,11 @@ a:hover {
   width: min(100%, var(--content-width));
 }
 
+.page-heading > div {
+  display: grid;
+  gap: 0.3rem;
+}
+
 .page-heading h1 {
   margin: 0;
   font-size: 1.75rem;
@@ -306,6 +312,37 @@ a:hover {
 .page-heading p {
   margin: 0 0 0.35rem;
   color: var(--muted);
+}
+
+.explore-shell,
+.work-detail,
+.document-workspace,
+.chapter-page {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.66), rgba(246, 247, 245, 0) 18rem),
+    var(--bg);
+}
+
+.explore-heading,
+.work-hero,
+.editor-hero {
+  align-items: flex-end;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1rem;
+}
+
+.explore-heading h1,
+.work-hero h1,
+.editor-hero h1 {
+  font-size: 2rem;
+}
+
+.explore-filter {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.78);
+  padding: 0.75rem;
+  box-shadow: var(--shadow);
 }
 
 .page-heading nav,
@@ -346,6 +383,20 @@ a:hover {
   background: var(--surface);
   padding: 0.75rem;
   box-shadow: var(--shadow);
+}
+
+.work-card {
+  align-items: stretch;
+  border-color: rgba(31, 92, 67, 0.16);
+  background:
+    linear-gradient(90deg, rgba(31, 92, 67, 0.06), transparent 14rem),
+    var(--surface);
+}
+
+.work-card > div {
+  display: grid;
+  align-content: center;
+  gap: 0.15rem;
 }
 
 .reorder-item {
@@ -422,6 +473,60 @@ a:hover {
   box-shadow: var(--shadow);
 }
 
+.work-form {
+  gap: 0.9rem;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+}
+
+.form-panel,
+.chapter-form-panel {
+  display: grid;
+  gap: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.form-panel--primary {
+  background:
+    linear-gradient(135deg, rgba(31, 92, 67, 0.08), transparent 60%),
+    var(--surface);
+}
+
+.form-panel h2,
+.form-panel p,
+.section-heading h2,
+.section-heading p {
+  margin: 0;
+}
+
+.form-panel p,
+.section-heading p {
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.form-panel h2,
+.section-heading h2 {
+  font-size: 1.1rem;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.chapter-form {
+  display: grid;
+  gap: 0.85rem;
+}
+
 .chapter-editor__header,
 .page-editor__header,
 .chapter-listing__header {
@@ -442,6 +547,23 @@ a:hover {
   background: var(--surface);
   padding: 0.9rem;
   box-shadow: var(--shadow);
+}
+
+.structure-panel,
+.invite-panel,
+.document-panel {
+  border-radius: 8px;
+}
+
+.structure-panel {
+  gap: 1rem;
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
 .editor-section > .document-editor {
@@ -486,9 +608,18 @@ a:hover {
 }
 
 .rich-text__toolbar {
+  position: sticky;
+  top: 4rem;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 0.45rem;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
 }
 
 .rich-text__toolbar .button {
@@ -501,11 +632,12 @@ a:hover {
   max-width: 100%;
   box-sizing: border-box;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--surface);
-  padding: 0.85rem;
+  padding: 1.2rem;
   overflow-wrap: break-word;
-  line-height: 1.9;
+  line-height: 1.68;
+  box-shadow: var(--shadow-strong);
 }
 
 .rich-text__editor--document {
@@ -521,14 +653,14 @@ a:hover {
 
 .rich-text__editor--document p,
 .reader-block--paragraph {
-  margin: 0 0 1rem;
+  margin: 0 0 1.25rem;
   text-indent: 1em;
 }
 
 .rich-text__editor--document blockquote,
 .reader-block--quote {
   border-left: 3px solid var(--accent);
-  margin: 0 0 1rem;
+  margin: 1.25rem 0;
   padding-left: 1rem;
   color: #34443b;
 }
@@ -620,7 +752,7 @@ a:hover {
 .reader-block {
   font-family: var(--reader-font);
   font-size: 1.1rem;
-  line-height: 1.9;
+  line-height: 1.68;
   overflow-wrap: break-word;
 }
 

@@ -14,7 +14,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
   test "new work form shows translated enum labels" do
     sign_in @author
 
-    get new_work_url
+    get new_work_url, headers: { "Accept-Language" => "ko-KR,ko;q=0.9,en;q=0.8" }
 
     assert_response :success
     assert_select "option", text: "단문"

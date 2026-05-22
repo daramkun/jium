@@ -31,11 +31,17 @@ class ApplicationController < ActionController::Base
   def selected_locale
     requested_locale = params[:locale].presence&.to_sym
     session[:locale] = requested_locale if available_locales.include?(requested_locale)
-    session[:locale].presence || I18n.default_locale
+    session[:locale].presence || browser_locale || I18n.default_locale
   end
 
   def available_locales
     I18n.available_locales
+  end
+
+  def browser_locale
+    request.env.fetch("HTTP_ACCEPT_LANGUAGE", "").split(",").filter_map do |language|
+      language.split(";").first&.split("-")&.first&.downcase&.to_sym
+    end.find { |locale| available_locales.include?(locale) }
   end
 
   def store_reader_font

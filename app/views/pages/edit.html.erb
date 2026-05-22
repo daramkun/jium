@@ -1,7 +1,7 @@
 <% content_for :title, "#{@page.display_title} 편집 - Jium" %>
 
-<main class="page-shell editor-shell">
-  <header class="page-heading">
+<main class="page-shell editor-shell document-workspace">
+  <header class="page-heading editor-hero">
     <div>
       <p>
         <%= link_to @work.title, work_path(@work) %>
@@ -20,8 +20,13 @@
     </nav>
   </header>
 
-  <section class="editor-section">
-    <h2>본문</h2>
+  <section class="editor-section document-panel">
+    <header class="section-heading">
+      <div>
+        <p>WYSIWYG</p>
+        <h2>본문</h2>
+      </div>
+    </header>
     <%= form_with model: [ @work, @page ], class: "document-editor", multipart: true do |form| %>
       <% if @work.novel? %>
         <div class="inline-form">

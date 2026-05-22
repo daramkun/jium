@@ -1,4 +1,4 @@
-<%= form_with model: work, class: "editor-form", multipart: true do |form| %>
+<%= form_with model: work, class: "editor-form work-form", multipart: true do |form| %>
   <% if work.errors.any? %>
     <div class="form-errors">
       <strong>입력값을 확인해 주세요.</strong>
@@ -10,37 +10,50 @@
     </div>
   <% end %>
 
-  <div class="field">
-    <%= form.label :title, "제목" %>
-    <%= form.text_field :title, required: true %>
-  </div>
-
-  <div class="field-grid">
-    <div class="field">
-      <%= form.label :work_type, "유형" %>
-      <%= form.select :work_type, enum_options_for(Work, :work_type) %>
+  <section class="form-panel form-panel--primary">
+    <div>
+      <p>작품 기본 정보</p>
+      <h2><%= work.persisted? ? "작품 설정" : "새 작품 만들기" %></h2>
     </div>
 
     <div class="field">
-      <%= form.label :visibility, "공개 범위" %>
-      <%= form.select :visibility, enum_options_for(Work, :visibility) %>
+      <%= form.label :title, "제목" %>
+      <%= form.text_field :title, required: true %>
+    </div>
+  </section>
+
+  <section class="form-panel">
+    <div class="field-grid">
+      <div class="field">
+        <%= form.label :work_type, "유형" %>
+        <%= form.select :work_type, enum_options_for(Work, :work_type) %>
+      </div>
+
+      <div class="field">
+        <%= form.label :visibility, "공개 범위" %>
+        <%= form.select :visibility, enum_options_for(Work, :visibility) %>
+      </div>
+
+      <div class="field">
+        <%= form.label :status, "상태" %>
+        <%= form.select :status, enum_options_for(Work, :status) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-panel">
+    <div class="field">
+      <%= label_tag :tag_names, "태그" %>
+      <%= text_field_tag :tag_names, tag_names, placeholder: "판타지, 단문, 연재" %>
     </div>
 
     <div class="field">
-      <%= form.label :status, "상태" %>
-      <%= form.select :status, enum_options_for(Work, :status) %>
+      <%= label_tag :cover, "표지" %>
+      <%= file_field_tag :cover, accept: ImageUploadValidator::ALLOWED_CONTENT_TYPES.join(",") %>
     </div>
-  </div>
+  </section>
 
-  <div class="field">
-    <%= label_tag :tag_names, "태그" %>
-    <%= text_field_tag :tag_names, tag_names, placeholder: "판타지, 단문, 연재" %>
+  <div class="form-actions">
+    <%= form.submit work.persisted? ? "저장" : "만들기", class: "button button--primary" %>
   </div>
-
-  <div class="field">
-    <%= label_tag :cover, "표지" %>
-    <%= file_field_tag :cover, accept: ImageUploadValidator::ALLOWED_CONTENT_TYPES.join(",") %>
-  </div>
-
-  <%= form.submit work.persisted? ? "저장" : "만들기", class: "button button--primary" %>
 <% end %>

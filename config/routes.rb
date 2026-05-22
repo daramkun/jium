@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  root "home#index"
+  root "explore#index"
 
   resource :registration, only: [ :new, :create ]
   resource :session, only: [ :new, :create, :destroy ]

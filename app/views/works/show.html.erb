@@ -1,8 +1,11 @@
 <% content_for :title, "#{@work.title} 상세 - Jium" %>
 
-<main class="page-shell editor-shell">
-  <header class="page-heading">
-    <h1><%= @work.title %></h1>
+<main class="page-shell editor-shell work-detail">
+  <header class="page-heading work-hero">
+    <div>
+      <p><%= enum_label(@work, :work_type, @work.work_type) %> · <%= enum_label(@work, :visibility, @work.visibility) %></p>
+      <h1><%= @work.title %></h1>
+    </div>
     <nav>
       <% if @work.novel? %>
         <%= link_to "챕터 추가", new_work_chapter_path(@work), class: "button button--primary button--small" %>
@@ -13,8 +16,13 @@
     </nav>
   </header>
 
-  <section class="editor-section">
-    <h2><%= @work.short_form? ? "페이지" : "챕터와 페이지" %></h2>
+  <section class="editor-section structure-panel">
+    <header class="section-heading">
+      <div>
+        <p>구성</p>
+        <h2><%= @work.short_form? ? "페이지" : "챕터와 페이지" %></h2>
+      </div>
+    </header>
 
     <% if @work.novel? %>
       <div class="reorder-list" data-controller="reorder" data-reorder-confirm-message-value="챕터 순서를 변경할까요?">
@@ -27,7 +35,7 @@
 
           <header class="chapter-listing__header">
             <div>
-              <strong><%= chapter.position %>. <%= chapter.title %></strong>
+              <strong><span><%= chapter.position %></span> <%= chapter.title %></strong>
               <p><%= chapter.pages.size %>개 페이지</p>
             </div>
             <nav>
