@@ -17,17 +17,29 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Serif+KR:wght@400;500;700;800&display=swap">
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
+  <body class="<%= reader_font_class %>">
     <header class="site-header">
       <%= link_to "Jium", root_path, class: "site-header__brand" %>
 
       <nav class="site-header__nav" aria-label="사용자 메뉴">
+        <%= form_with url: request.path, method: :get, class: "font-switch" do %>
+          <% request.query_parameters.except("reader_font").each do |key, value| %>
+            <%= hidden_field_tag key, value %>
+          <% end %>
+          <%= label_tag :reader_font, "본문 글꼴", class: "font-switch__label" %>
+          <%= select_tag :reader_font, options_for_select(reader_font_options.map { |value, label| [ label, value ] }, selected_reader_font), class: "font-switch__select", onchange: "this.form.requestSubmit()" %>
+        <% end %>
         <span class="locale-switch" aria-label="언어 선택">
           <%= link_to "한국어", url_for(locale: :ko), class: ("is-active" if I18n.locale == :ko) %>
           <%= link_to "English", url_for(locale: :en), class: ("is-active" if I18n.locale == :en) %>

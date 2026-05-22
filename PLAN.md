@@ -214,6 +214,13 @@
 - [x] 카드, 목록, 툴바 하위 요소가 컨테이너를 벗어나지 않도록 정리
 - [x] WYSIWYG 에디터 표시를 리더 화면의 실제 본문 렌더링과 일치하도록 개선
 
+## 23. 글꼴 선택 개선
+
+- [x] 화면 전체 기본 글꼴을 Pretendard로 적용
+- [x] 글 본문 글꼴을 Noto Sans, Noto Serif, Nanum Gothic, Nanum Myeongjo 중 선택 가능하게 구현
+- [x] 글 본문 기본값을 Noto Serif로 설정
+- [x] WYSIWYG 에디터와 리더 본문에 선택한 글꼴을 동일하게 적용
+
 ## MVP 우선순위
 
 - [x] Rails 앱 생성

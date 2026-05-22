@@ -1,4 +1,12 @@
 class ApplicationController < ActionController::Base
+  READER_FONT_OPTIONS = {
+    "noto_sans" => "Noto Sans",
+    "noto_serif" => "Noto Serif",
+    "nanum_gothic" => "Nanum Gothic",
+    "nanum_myeongjo" => "Nanum Myeongjo"
+  }.freeze
+  DEFAULT_READER_FONT = "noto_serif"
+
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
 
@@ -6,8 +14,9 @@ class ApplicationController < ActionController::Base
   stale_when_importmap_changes
 
   around_action :switch_locale
+  before_action :store_reader_font
 
-  helper_method :current_user, :authenticated?, :available_locales
+  helper_method :current_user, :authenticated?, :available_locales, :reader_font_options, :selected_reader_font, :reader_font_class
 
   def default_url_options
     I18n.locale == I18n.default_locale ? {} : { locale: I18n.locale }
@@ -27,6 +36,23 @@ class ApplicationController < ActionController::Base
 
   def available_locales
     I18n.available_locales
+  end
+
+  def store_reader_font
+    requested_font = params[:reader_font].presence
+    session[:reader_font] = requested_font if READER_FONT_OPTIONS.key?(requested_font)
+  end
+
+  def reader_font_options
+    READER_FONT_OPTIONS
+  end
+
+  def selected_reader_font
+    session[:reader_font].presence_in(READER_FONT_OPTIONS.keys) || DEFAULT_READER_FONT
+  end
+
+  def reader_font_class
+    "reader-font-#{selected_reader_font.tr("_", "-")}"
   end
 
   def current_user
