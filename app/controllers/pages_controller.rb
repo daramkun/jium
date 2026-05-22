@@ -43,7 +43,7 @@ class PagesController < ApplicationController
       PageDocument.apply!(page:, html: params[:document_html], user: current_user, image_upload: params[:image]) if params.key?(:document_html)
       WorkRevisionRecorder.record!(work: @work, user: current_user, summary: "페이지 저장", changed_fields: %i[page content])
     end
-    redirect_to edit_work_page_path(@work, page), notice: "페이지를 저장했습니다."
+    redirect_to work_page_path(@work, page), notice: "페이지를 저장했습니다."
   rescue ActiveRecord::RecordInvalid, ArgumentError => e
     @page = page || editable_page_scope.find(params[:id])
     @document_html = params[:document_html]

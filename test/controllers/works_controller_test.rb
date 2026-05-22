@@ -80,7 +80,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
       }
     end
 
-    assert_redirected_to edit_work_page_url(work, work.primary_page)
+    assert_redirected_to work_page_url(work, work.primary_page)
     blocks = work.primary_page.content_blocks.order(:position)
     assert_equal [ "paragraph", "quote", "separator" ], blocks.pluck(:block_type)
     assert_equal "Hello <strong>world</strong>", blocks.first.body
