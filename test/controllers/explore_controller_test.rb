@@ -49,6 +49,20 @@ class ExploreControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{author_favorite_path(author)}'] button", text: "찜"
   end
 
+  test "searches authors even when they have no public works" do
+    private_author = create_user(email: "private@example.com", display_name: "Private Author")
+    create_work(user: private_author, title: "Private Draft", visibility: :private_visibility)
+
+    get explore_index_url, params: { q: "Private" }
+
+    assert_response :success
+    assert_select ".section-heading h2", text: "작품"
+    assert_select ".empty-state", text: "검색 결과가 없습니다.", count: 1
+    assert_select ".section-heading h2", text: "작성자"
+    assert_select "h2", text: "Private Author"
+    assert_select "p", text: "0개 공개 작품"
+  end
+
   test "shows empty states when explore search has no matches" do
     get explore_index_url, params: { q: "missing" }
 
