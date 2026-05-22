@@ -5,6 +5,13 @@ class WorkFavoritesController < ApplicationController
   def index
     @works = current_user.favorite_works.publicly_visible.includes(:user, :tags).latest
     @favorite_work_ids = @works.pluck(:id)
+    @authors = current_user.favorite_authors
+      .joins(:works)
+      .merge(Work.publicly_visible)
+      .select("users.*, COUNT(works.id) AS public_works_count")
+      .group("users.id")
+      .order("users.display_name ASC")
+    @favorite_author_ids = @authors.map(&:id)
   end
 
   def create

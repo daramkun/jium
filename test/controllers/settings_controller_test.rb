@@ -19,7 +19,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "dark", user.preferred_theme
   end
 
-  test "header links settings and favorite works without locale switch" do
+  test "header links settings and favorites list without locale switch" do
     user = create_user(email: "writer@example.com", display_name: "Writer")
     sign_in user
 
@@ -27,7 +27,8 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "a[href='#{settings_path}']", text: "Writer"
-    assert_select "a[href='#{work_favorites_path}']", text: "찜한 작품"
+    assert_select "a[href='#{work_favorites_path}']", text: "찜목록"
+    assert_select "a[href='#{authors_path}']", count: 0
     assert_select ".locale-switch", count: 0
   end
 

@@ -5,7 +5,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     get root_url
 
     assert_response :success
-    assert_select "h1", text: "공개 탐색"
+    assert_select "h1", text: "탐색"
   end
 
   test "uses browser locale when available" do

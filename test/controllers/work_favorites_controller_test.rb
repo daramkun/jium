@@ -16,12 +16,20 @@ class WorkFavoritesControllerTest < ActionDispatch::IntegrationTest
       post work_favorite_url(work)
     end
 
+    assert_difference -> { reader.author_favorites.count }, 1 do
+      post author_favorite_url(author)
+    end
+
     get work_favorites_url
 
     assert_response :success
-    assert_select "h1", text: "찜한 작품"
+    assert_select "h1", text: "찜목록"
+    assert_select ".section-heading h2", text: "작품"
     assert_select "h2", text: "Public"
     assert_select "form[action='#{work_favorite_path(work)}'] button", text: "찜 해제"
+    assert_select ".section-heading h2", text: "작성자"
+    assert_select "h2", text: "Author"
+    assert_select "form[action='#{author_favorite_path(author)}'] button", text: "찜 해제"
 
     assert_difference -> { reader.work_favorites.count }, -1 do
       delete work_favorite_url(work)

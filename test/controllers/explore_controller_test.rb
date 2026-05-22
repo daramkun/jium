@@ -14,4 +14,21 @@ class ExploreControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: /Space Story/
     assert_select "h2", text: /Hidden Space/, count: 0
   end
+
+  test "searches public authors on the explore page" do
+    reader = create_user(email: "reader@example.com", display_name: "Reader")
+    author = create_user(email: "author@example.com", display_name: "Space Author")
+    create_work(user: author, title: "Public", visibility: :public_visibility, status: :published)
+    create_user(email: "hidden@example.com", display_name: "Hidden Author")
+    sign_in reader
+
+    get explore_index_url, params: { author_q: "Space" }
+
+    assert_response :success
+    assert_select "h1", text: "탐색"
+    assert_select ".section-heading h2", text: "작성자"
+    assert_select "h2", text: "Space Author"
+    assert_select "h2", text: "Hidden Author", count: 0
+    assert_select "form[action='#{author_favorite_path(author)}'] button", text: "찜"
+  end
 end

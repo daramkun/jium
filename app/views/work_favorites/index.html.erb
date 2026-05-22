@@ -1,23 +1,47 @@
-<% content_for :title, "찜한 작품 - Jium" %>
+<% content_for :title, "찜목록 - Jium" %>
 
 <main class="page-shell">
   <header class="page-heading">
-    <h1>찜한 작품</h1>
+    <h1>찜목록</h1>
     <%= link_to "탐색", explore_index_path, class: "button button--ghost" %>
   </header>
 
-  <section class="item-list">
-    <% @works.each do |work| %>
-      <article class="item-row work-card">
-        <div>
-          <h2><%= link_to work.title, reader_path(work) %></h2>
-          <p><%= work.user.display_name %> · <%= work.tags.map(&:name).join(", ") %></p>
-        </div>
-        <nav>
-          <%= work_favorite_button(work, favorite_work_ids: @favorite_work_ids) %>
-          <%= link_to "읽기", reader_path(work), class: "button button--ghost" %>
-        </nav>
-      </article>
-    <% end %>
+  <section class="explore-section">
+    <header class="section-heading">
+      <h2>작품</h2>
+    </header>
+
+    <section class="item-list">
+      <% @works.each do |work| %>
+        <article class="item-row work-card">
+          <div>
+            <h2><%= link_to work.title, reader_path(work) %></h2>
+            <p><%= work.user.display_name %> · <%= work.tags.map(&:name).join(", ") %></p>
+          </div>
+          <nav>
+            <%= work_favorite_button(work, favorite_work_ids: @favorite_work_ids) %>
+            <%= link_to "읽기", reader_path(work), class: "button button--ghost" %>
+          </nav>
+        </article>
+      <% end %>
+    </section>
+  </section>
+
+  <section class="explore-section">
+    <header class="section-heading">
+      <h2>작성자</h2>
+    </header>
+
+    <section class="item-list">
+      <% @authors.each do |author| %>
+        <article class="item-row">
+          <div>
+            <h2><%= link_to author.display_name, explore_index_path(author_id: author.id) %></h2>
+            <p><%= author.public_works_count %>개 공개 작품</p>
+          </div>
+          <%= button_to "찜 해제", author_favorite_path(author), method: :delete, class: "button button--ghost" %>
+        </article>
+      <% end %>
+    </section>
   </section>
 </main>

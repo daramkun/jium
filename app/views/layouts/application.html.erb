@@ -30,27 +30,27 @@
 
   <body class="<%= reader_font_class %> <%= theme_class %>" data-controller="reader-font">
     <header class="site-header">
-      <%= link_to "Jium", root_path, class: "site-header__brand" %>
+      <div class="site-header__inner">
+        <%= link_to "Jium", root_path, class: "site-header__brand" %>
 
-      <nav class="site-header__nav" aria-label="사용자 메뉴">
-        <% if authenticated? %>
-          <%= link_to current_user.display_name, settings_path, class: "site-header__user" %>
-          <% if current_user.admin? %>
-            <span class="role-badge">관리자</span>
-            <%= link_to "관리", admin_users_path, class: "button button--ghost" %>
+        <nav class="site-header__nav" aria-label="사용자 메뉴">
+          <% if authenticated? %>
+            <%= link_to current_user.display_name, settings_path, class: "site-header__user" %>
+            <% if current_user.admin? %>
+              <span class="role-badge">관리자</span>
+              <%= link_to "관리", admin_users_path, class: "button button--ghost" %>
+            <% end %>
+            <%= link_to "내 작품", works_path, class: "button button--ghost" %>
+            <%= link_to "찜목록", work_favorites_path, class: "button button--ghost" %>
+            <%= link_to "탐색", explore_index_path, class: "button button--ghost" %>
+            <%= button_to "로그아웃", session_path, method: :delete, class: "button button--ghost" %>
+          <% else %>
+            <%= link_to "탐색", explore_index_path, class: "button button--ghost" %>
+            <%= link_to "로그인", new_session_path, class: "button button--ghost" %>
+            <%= link_to "가입", new_registration_path, class: "button button--primary" %>
           <% end %>
-          <%= link_to "내 작품", works_path, class: "button button--ghost" %>
-          <%= link_to "찜한 작품", work_favorites_path, class: "button button--ghost" %>
-          <%= link_to "탐색", explore_index_path, class: "button button--ghost" %>
-          <%= link_to "작성자", authors_path, class: "button button--ghost" %>
-          <%= button_to "로그아웃", session_path, method: :delete, class: "button button--ghost" %>
-        <% else %>
-          <%= link_to "탐색", explore_index_path, class: "button button--ghost" %>
-          <%= link_to "작성자", authors_path, class: "button button--ghost" %>
-          <%= link_to "로그인", new_session_path, class: "button button--ghost" %>
-          <%= link_to "가입", new_registration_path, class: "button button--primary" %>
-        <% end %>
-      </nav>
+        </nav>
+      </div>
     </header>
 
     <% if notice.present? %>

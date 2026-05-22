@@ -12,14 +12,7 @@ class AuthorsController < ApplicationController
   end
 
   def favorites
-    @authors = current_user.favorite_authors
-      .joins(:works)
-      .merge(Work.publicly_visible)
-      .select("users.*, COUNT(works.id) AS public_works_count")
-      .group("users.id")
-      .order("users.display_name ASC")
-    @favorite_author_ids = @authors.map(&:id)
-    render :index
+    redirect_to work_favorites_path
   end
 
   private

@@ -2,10 +2,10 @@
 
 <main class="page-shell">
   <header class="page-heading">
-    <h1><%= action_name == "favorites" ? "찜한 작성자" : "작성자" %></h1>
+    <h1>작성자</h1>
     <nav>
-      <%= link_to "작성자 검색", authors_path, class: "button button--ghost" %>
-      <%= link_to "찜한 작성자", favorites_authors_path, class: "button button--ghost" if authenticated? %>
+      <%= link_to "탐색", explore_index_path, class: "button button--ghost" %>
+      <%= link_to "찜목록", work_favorites_path, class: "button button--ghost" if authenticated? %>
     </nav>
   </header>
 
