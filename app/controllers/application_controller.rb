@@ -14,7 +14,6 @@ class ApplicationController < ActionController::Base
   stale_when_importmap_changes
 
   around_action :switch_locale
-  before_action :store_reader_font
 
   helper_method :current_user, :authenticated?, :available_locales, :reader_font_options, :selected_reader_font, :reader_font_class
 
@@ -44,17 +43,12 @@ class ApplicationController < ActionController::Base
     end.find { |locale| available_locales.include?(locale) }
   end
 
-  def store_reader_font
-    requested_font = params[:reader_font].presence
-    session[:reader_font] = requested_font if READER_FONT_OPTIONS.key?(requested_font)
-  end
-
   def reader_font_options
     READER_FONT_OPTIONS
   end
 
   def selected_reader_font
-    session[:reader_font].presence_in(READER_FONT_OPTIONS.keys) || DEFAULT_READER_FONT
+    DEFAULT_READER_FONT
   end
 
   def reader_font_class

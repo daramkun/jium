@@ -280,6 +280,8 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "strong", text: "mode"
+    assert_select "h1 + .reader-font-switch select[name=reader_font]"
+    assert_select ".site-header .font-switch", count: 0
     assert_select "a[href='#{edit_work_page_path(work, work.primary_page)}']", text: "페이지 편집"
     assert_select "[contenteditable='true']", count: 0
   end

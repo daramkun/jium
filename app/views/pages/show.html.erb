@@ -10,6 +10,10 @@
         <% end %>
       </p>
       <h1><%= @page.display_title %></h1>
+      <div class="font-switch reader-font-switch">
+        <%= label_tag :reader_font, "본문 글꼴", class: "font-switch__label" %>
+        <%= select_tag :reader_font, options_for_select(reader_font_options.map { |value, label| [ label, value ] }, selected_reader_font), class: "font-switch__select", data: { reader_font_target: "select", action: "reader-font#change" } %>
+      </div>
       <nav>
         <%= link_to "작품 상세", work_path(@work), class: "button button--ghost" %>
         <%= link_to "페이지 편집", edit_work_page_path(@work, @page), class: "button button--ghost" %>

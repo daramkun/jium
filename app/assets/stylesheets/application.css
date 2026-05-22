@@ -107,6 +107,10 @@ a:hover {
   gap: 0.4rem;
 }
 
+.reader-font-switch {
+  margin-top: 0.45rem;
+}
+
 .font-switch__label {
   color: var(--muted);
   font-size: 0.8125rem;
