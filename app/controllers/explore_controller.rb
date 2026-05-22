@@ -1,10 +1,14 @@
 class ExploreController < ApplicationController
   def index
+    @query = params[:q].to_s.strip
     @works = Work.publicly_visible.includes(:user, :tags).latest
-    if params[:q].present?
-      query = "%#{params[:q]}%"
-      @works = @works.joins(:user)
-        .where("works.title LIKE :query OR users.display_name LIKE :query OR users.email LIKE :query", query:)
+    if @query.present?
+      query = "%#{@query}%"
+      @works = @works.joins(:user).left_joins(:tags)
+        .where(
+          "works.title LIKE :query OR users.display_name LIKE :query OR users.email LIKE :query OR tags.name LIKE :query OR tags.normalized_name LIKE :query",
+          query:
+        )
     end
     @works = @works.where(user_id: params[:author_id]) if params[:author_id].present?
     @works = @works.where(work_type: params[:work_type]) if params[:work_type].present?
@@ -17,8 +21,8 @@ class ExploreController < ApplicationController
       .select("users.*, COUNT(works.id) AS public_works_count")
       .group("users.id")
       .order("users.display_name ASC")
-    if params[:q].present?
-      query = "%#{params[:q]}%"
+    if @query.present?
+      query = "%#{@query}%"
       @authors = @authors.where("users.display_name LIKE :query OR users.email LIKE :query", query:)
     end
     @favorite_author_ids = authenticated? ? current_user.author_favorites.where(author_id: @authors.map(&:id)).pluck(:author_id) : []

@@ -406,6 +406,15 @@ a:hover {
   box-shadow: var(--shadow);
 }
 
+.explore-filter input[type="search"] {
+  flex: 1 1 18rem;
+}
+
+.explore-filter input[type="text"],
+.explore-filter select {
+  flex: 0 1 12rem;
+}
+
 .page-heading nav,
 .item-row nav {
   display: flex;
@@ -424,6 +433,7 @@ a:hover {
 
 .item-list,
 .reorder-list,
+.explore-filter,
 .explore-section,
 .section-heading,
 .editor-form,
@@ -486,6 +496,16 @@ a:hover {
 .item-row p {
   margin: 0;
   color: var(--muted);
+}
+
+.empty-state {
+  margin: 0;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  padding: 0.85rem;
+  color: var(--muted);
+  text-align: center;
 }
 
 .field-grid {

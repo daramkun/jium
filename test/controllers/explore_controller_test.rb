@@ -15,6 +15,20 @@ class ExploreControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: /Hidden Space/, count: 0
   end
 
+  test "searches works by tag through the main query" do
+    author = create_user(email: "author@example.com", display_name: "Author")
+    tagged_work = create_work(user: author, title: "Plain Title", visibility: :public_visibility, status: :published)
+    other_work = create_work(user: author, title: "Other Title", visibility: :public_visibility, status: :published)
+    TagList.apply(tagged_work, "sci fi")
+    TagList.apply(other_work, "daily")
+
+    get explore_index_url, params: { q: "sci fi" }
+
+    assert_response :success
+    assert_select "h2", text: /Plain Title/
+    assert_select "h2", text: /Other Title/, count: 0
+  end
+
   test "searches public authors and their works on the explore page" do
     reader = create_user(email: "reader@example.com", display_name: "Reader")
     author = create_user(email: "author@example.com", display_name: "Space Author")
@@ -22,7 +36,7 @@ class ExploreControllerTest < ActionDispatch::IntegrationTest
     create_user(email: "hidden@example.com", display_name: "Hidden Author")
     sign_in reader
 
-    get explore_index_url, params: { q: "Space" }
+    get explore_index_url, params: { q: " Space " }
 
     assert_response :success
     assert_select "h1", text: "탐색"
@@ -33,5 +47,12 @@ class ExploreControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "Space Author"
     assert_select "h2", text: "Hidden Author", count: 0
     assert_select "form[action='#{author_favorite_path(author)}'] button", text: "찜"
+  end
+
+  test "shows empty states when explore search has no matches" do
+    get explore_index_url, params: { q: "missing" }
+
+    assert_response :success
+    assert_select ".empty-state", text: "검색 결과가 없습니다.", count: 2
   end
 end

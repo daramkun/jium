@@ -10,7 +10,7 @@
   </header>
 
   <%= form_with url: explore_index_path, method: :get, class: "inline-form explore-filter" do |form| %>
-    <%= form.search_field :q, value: params[:q], placeholder: "작품 또는 작성자 검색" %>
+    <%= form.search_field :q, value: @query, placeholder: "작품 또는 작성자 검색" %>
     <%= form.text_field :tag, value: params[:tag], placeholder: "태그" %>
     <%= form.select :work_type, [["전체 유형", ""], *enum_options_for(Work, :work_type)], selected: params[:work_type] %>
     <%= form.submit "검색", class: "button button--ghost" %>
@@ -33,6 +33,9 @@
             <%= link_to "읽기", reader_path(work), class: "button button--ghost" %>
           </nav>
         </article>
+      <% end %>
+      <% if @works.empty? %>
+        <p class="empty-state"><%= @query.present? || params[:tag].present? || params[:work_type].present? ? "검색 결과가 없습니다." : "공개 작품이 없습니다." %></p>
       <% end %>
     </section>
   </section>
@@ -57,6 +60,9 @@
             <% end %>
           <% end %>
         </article>
+      <% end %>
+      <% if @authors.empty? %>
+        <p class="empty-state"><%= @query.present? ? "검색 결과가 없습니다." : "공개 작품을 가진 작성자가 없습니다." %></p>
       <% end %>
     </section>
   </section>
