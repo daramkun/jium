@@ -7,6 +7,8 @@ class User < ApplicationRecord
   has_many :author_favorites, dependent: :destroy
   has_many :favorite_authors, through: :author_favorites, source: :author
   has_many :favorited_by_relationships, class_name: "AuthorFavorite", foreign_key: :author_id, dependent: :destroy, inverse_of: :author
+  has_many :work_favorites, dependent: :destroy
+  has_many :favorite_works, through: :work_favorites, source: :work
 
   has_secure_password validations: false
 

@@ -9,6 +9,8 @@ class Work < ApplicationRecord
   has_many :work_revisions, dependent: :destroy
   has_many :image_attachments, dependent: :nullify
   has_many :share_invitations, dependent: :destroy
+  has_many :work_favorites, dependent: :destroy
+  has_many :favorited_by_users, through: :work_favorites, source: :user
 
   enum :work_type, { short_form: 0, novel: 1 }, default: :short_form
   enum :visibility, { private_visibility: 0, public_visibility: 1, invited_visibility: 2 }, default: :private_visibility

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_22_002000) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_22_003000) do
   create_table "author_favorites", force: :cascade do |t|
     t.integer "author_id", null: false
     t.datetime "created_at", null: false
@@ -114,6 +114,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_002000) do
     t.index ["provider", "provider_uid"], name: "index_users_on_provider_and_provider_uid", unique: true
   end
 
+  create_table "work_favorites", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.integer "work_id", null: false
+    t.index ["user_id", "work_id"], name: "index_work_favorites_on_user_id_and_work_id", unique: true
+    t.index ["user_id"], name: "index_work_favorites_on_user_id"
+    t.index ["work_id"], name: "index_work_favorites_on_work_id"
+  end
+
   create_table "work_revisions", force: :cascade do |t|
     t.json "changed_fields", null: false
     t.datetime "created_at", null: false
@@ -165,6 +175,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_002000) do
   add_foreign_key "share_invitations", "users", column: "invitee_id"
   add_foreign_key "share_invitations", "users", column: "inviter_id"
   add_foreign_key "share_invitations", "works"
+  add_foreign_key "work_favorites", "users"
+  add_foreign_key "work_favorites", "works"
   add_foreign_key "work_revisions", "users"
   add_foreign_key "work_revisions", "works"
   add_foreign_key "work_tags", "tags"

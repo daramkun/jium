@@ -7,5 +7,6 @@ class ReaderController < ApplicationController
     end
 
     @chapters = @work.chapters.includes(pages: { content_blocks: :image_attachment }).order(:position)
+    @favorite_work_ids = authenticated? ? current_user.work_favorites.where(work: @work).pluck(:work_id) : []
   end
 end

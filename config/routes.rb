@@ -10,7 +10,9 @@ Rails.application.routes.draw do
     end
     resource :favorite, only: [ :create, :destroy ], controller: :author_favorites
   end
+  resources :work_favorites, only: [ :index ]
   resources :works do
+    resource :favorite, only: [ :create, :destroy ], controller: :work_favorites
     resources :chapters, only: [ :new, :edit, :create, :update, :destroy ]
     resources :pages, only: [ :show, :new, :edit, :create, :update, :destroy ]
     post "pages/:page_id/image_attachments", to: "image_attachments#create", as: :page_image_attachments

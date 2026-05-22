@@ -5,6 +5,7 @@ class PagesController < ApplicationController
 
   def show
     @page = @work.pages.includes(content_blocks: :image_attachment).find(params[:id])
+    @favorite_work_ids = authenticated? ? current_user.work_favorites.where(work: @work).pluck(:work_id) : []
   end
 
   def new

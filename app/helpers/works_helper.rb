@@ -56,4 +56,14 @@ module WorksHelper
 
     work_path(work)
   end
+
+  def work_favorite_button(work, favorite_work_ids:)
+    return if !authenticated? || work.user == current_user
+
+    if favorite_work_ids.include?(work.id)
+      button_to "찜 해제", work_favorite_path(work), method: :delete, class: "button button--ghost"
+    else
+      button_to "찜", work_favorite_path(work), class: "button button--primary"
+    end
+  end
 end

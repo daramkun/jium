@@ -1,0 +1,23 @@
+<% content_for :title, "찜한 작품 - Jium" %>
+
+<main class="page-shell">
+  <header class="page-heading">
+    <h1>찜한 작품</h1>
+    <%= link_to "탐색", explore_index_path, class: "button button--ghost" %>
+  </header>
+
+  <section class="item-list">
+    <% @works.each do |work| %>
+      <article class="item-row work-card">
+        <div>
+          <h2><%= link_to work.title, reader_path(work) %></h2>
+          <p><%= work.user.display_name %> · <%= work.tags.map(&:name).join(", ") %></p>
+        </div>
+        <nav>
+          <%= work_favorite_button(work, favorite_work_ids: @favorite_work_ids) %>
+          <%= link_to "읽기", reader_path(work), class: "button button--ghost" %>
+        </nav>
+      </article>
+    <% end %>
+  </section>
+</main>

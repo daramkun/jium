@@ -6,6 +6,7 @@
       <p>Jium</p>
       <h1>공개 탐색</h1>
     </div>
+    <%= link_to "찜한 작품", work_favorites_path, class: "button button--ghost" if authenticated? %>
   </header>
 
   <%= form_with url: explore_index_path, method: :get, class: "inline-form explore-filter" do |form| %>
@@ -22,7 +23,10 @@
           <h2><%= link_to work.title, reader_path(work) %></h2>
           <p><%= work.user.display_name %> · <%= work.tags.map(&:name).join(", ") %></p>
         </div>
-        <%= link_to "읽기", reader_path(work), class: "button button--ghost" %>
+        <nav>
+          <%= work_favorite_button(work, favorite_work_ids: @favorite_work_ids) %>
+          <%= link_to "읽기", reader_path(work), class: "button button--ghost" %>
+        </nav>
       </article>
     <% end %>
   </section>

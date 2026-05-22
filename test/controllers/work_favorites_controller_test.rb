@@ -1,0 +1,30 @@
+require "test_helper"
+
+class WorkFavoritesControllerTest < ActionDispatch::IntegrationTest
+  test "favorites and unfavorites public work" do
+    reader = create_user(email: "reader@example.com", display_name: "Reader")
+    author = create_user(email: "author@example.com", display_name: "Author")
+    work = create_work(user: author, title: "Public", visibility: :public_visibility, status: :published)
+    sign_in reader
+
+    get explore_index_url
+
+    assert_response :success
+    assert_select "form[action='#{work_favorite_path(work)}'] button", text: "찜"
+
+    assert_difference -> { reader.work_favorites.count }, 1 do
+      post work_favorite_url(work)
+    end
+
+    get work_favorites_url
+
+    assert_response :success
+    assert_select "h1", text: "찜한 작품"
+    assert_select "h2", text: "Public"
+    assert_select "form[action='#{work_favorite_path(work)}'] button", text: "찜 해제"
+
+    assert_difference -> { reader.work_favorites.count }, -1 do
+      delete work_favorite_url(work)
+    end
+  end
+end
