@@ -1,7 +1,7 @@
 class PageDocument
   INLINE_TAGS = %w[strong em b i br].freeze
   DOCUMENT_TAGS = (INLINE_TAGS + %w[p div blockquote hr table tbody tr td figure figcaption img]).freeze
-  DOCUMENT_ATTRIBUTES = %w[data-image-attachment-id src alt].freeze
+  DOCUMENT_ATTRIBUTES = %w[data-image-attachment-id src alt contenteditable].freeze
 
   def self.to_html(page)
     page.content_blocks.includes(:image_attachment).order(:position).map do |block|

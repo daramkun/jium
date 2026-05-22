@@ -22,6 +22,8 @@
   --danger-bg: #f7e5e1;
   --success-bg: #e4f1e9;
   --shadow: 0 1px 2px rgba(25, 34, 29, 0.06);
+  --content-width: 64rem;
+  --reader-width: 42rem;
 }
 
 body {
@@ -33,10 +35,17 @@ body {
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+* {
+  min-width: 0;
 }
 
 a {
   color: inherit;
+  overflow-wrap: anywhere;
 }
 
 a:hover {
@@ -51,7 +60,7 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.85rem clamp(1.25rem, 5vw, 5rem);
+  padding: 0.65rem clamp(1rem, 4vw, 4rem);
   background: rgba(246, 247, 245, 0.94);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(12px);
@@ -92,15 +101,20 @@ a:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.25rem;
+  max-width: 100%;
+  min-height: 2rem;
   box-sizing: border-box;
   border: 1px solid transparent;
   border-radius: 5px;
-  padding: 0.45rem 0.75rem;
+  padding: 0.35rem 0.65rem;
   font: inherit;
-  font-size: 0.925rem;
+  font-size: 0.875rem;
   font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
   text-decoration: none;
+  overflow-wrap: anywhere;
+  white-space: normal;
   cursor: pointer;
   transition:
     background 0.15s ease,
@@ -131,9 +145,9 @@ a:hover {
 }
 
 .button--small {
-  min-height: 2rem;
-  padding: 0.35rem 0.6rem;
-  font-size: 0.85rem;
+  min-height: 1.85rem;
+  padding: 0.28rem 0.55rem;
+  font-size: 0.8125rem;
 }
 
 .role-badge {
@@ -230,7 +244,7 @@ a:hover {
 .reader-page {
   box-sizing: border-box;
   min-height: calc(100vh - 4.6rem);
-  padding: 2.5rem clamp(1.25rem, 5vw, 5rem);
+  padding: 1.75rem clamp(1rem, 4vw, 4rem);
 }
 
 .page-heading {
@@ -238,14 +252,15 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin: 0 auto 1.5rem;
-  width: min(100%, 70rem);
+  margin: 0 auto 1rem;
+  width: min(100%, var(--content-width));
 }
 
 .page-heading h1 {
   margin: 0;
-  font-size: 2.15rem;
+  font-size: 1.75rem;
   line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
 .page-heading p {
@@ -265,7 +280,7 @@ a:hover {
 .editor-section,
 .editor-form {
   display: grid;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .item-list,
@@ -275,7 +290,7 @@ a:hover {
 .document-editor,
 .auth-panel,
 .settings-list {
-  width: min(100%, 70rem);
+  width: min(100%, var(--content-width));
   margin-right: auto;
   margin-left: auto;
 }
@@ -285,12 +300,11 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
-  padding: 1rem 0;
-  padding: 1rem;
+  padding: 0.75rem;
   box-shadow: var(--shadow);
 }
 
@@ -307,8 +321,9 @@ a:hover {
 }
 
 .item-row h2 {
-  margin: 0 0 0.35rem;
-  font-size: 1.15rem;
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  line-height: 1.25;
 }
 
 .item-row h2 a {
@@ -323,7 +338,7 @@ a:hover {
 .field-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .field textarea,
@@ -332,11 +347,11 @@ a:hover {
 .inline-form select,
 .inline-form textarea {
   box-sizing: border-box;
-  min-height: 2.8rem;
+  min-height: 2.45rem;
   border: 1px solid var(--border);
   border-radius: 5px;
   background: var(--surface);
-  padding: 0.55rem 0.7rem;
+  padding: 0.45rem 0.6rem;
   color: var(--text);
   font: inherit;
 }
@@ -359,11 +374,11 @@ a:hover {
 .chapter-listing,
 .document-editor {
   display: grid;
-  gap: 1rem;
+  gap: 0.75rem;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
-  padding: 1rem;
+  padding: 0.75rem;
   box-shadow: var(--shadow);
 }
 
@@ -378,20 +393,27 @@ a:hover {
 
 .editor-shell {
   display: grid;
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
 .editor-section {
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
-  padding: 1.25rem;
+  padding: 0.9rem;
   box-shadow: var(--shadow);
+}
+
+.editor-section > .document-editor {
+  width: 100%;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
 }
 
 .editor-section h2 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1rem;
 }
 
 .reader-block--image img {
@@ -401,45 +423,111 @@ a:hover {
   background: var(--surface);
 }
 
+.reader-block--image {
+  margin: 1.5rem 0;
+}
+
+.reader-block--image figcaption {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
 .rich-text {
   display: grid;
   gap: 0.5rem;
 }
 
+.rich-text--document {
+  width: min(100%, var(--reader-width));
+  margin-right: auto;
+  margin-left: auto;
+}
+
 .rich-text__toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 
 .rich-text__toolbar .button {
-  min-width: 2.5rem;
-  padding: 0 0.65rem;
+  min-width: 2.1rem;
+  padding: 0 0.55rem;
 }
 
 .rich-text__editor {
   min-height: 8rem;
+  max-width: 100%;
   box-sizing: border-box;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
-  padding: 1rem;
-  line-height: 1.8;
+  padding: 0.85rem;
+  overflow-wrap: break-word;
+  line-height: 1.9;
 }
 
 .rich-text__editor--document {
   min-height: 28rem;
+  overflow-x: auto;
+  font-size: 1.1rem;
 }
 
-.rich-text__editor--document p {
+.rich-text__editor--document p,
+.reader-block--paragraph {
   margin: 0 0 1rem;
+  text-indent: 1em;
 }
 
-.rich-text__editor--document blockquote {
+.rich-text__editor--document blockquote,
+.reader-block--quote {
   border-left: 3px solid var(--accent);
-  margin-left: 0;
+  margin: 0 0 1rem;
   padding-left: 1rem;
   color: #34443b;
+}
+
+.rich-text__editor--document hr,
+.reader-block--separator {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 1.5rem 0;
+}
+
+.rich-text__editor--document table,
+.reader-block--table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.rich-text__editor--document td,
+.reader-block--table td {
+  border: 1px solid var(--border);
+  padding: 0.45rem;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+
+.rich-text__editor--document figure {
+  margin: 1.5rem 0;
+}
+
+.rich-text__editor--document img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+}
+
+.rich-text__editor--document figcaption {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
 }
 
 .reader-page {
@@ -448,12 +536,12 @@ a:hover {
 }
 
 .reader-work {
-  max-width: 44rem;
+  max-width: var(--reader-width);
   margin: 0 auto;
 }
 
 .reader-header {
-  margin-bottom: 3rem;
+  margin-bottom: 2rem;
   border-bottom: 1px solid var(--border);
   padding-bottom: 2rem;
 }
@@ -469,8 +557,9 @@ a:hover {
 
 .reader-header h1 {
   margin: 0.4rem 0;
-  font-size: 3rem;
+  font-size: 2.4rem;
   line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
 .reader-header p,
@@ -480,33 +569,13 @@ a:hover {
 }
 
 .reader-page-section {
-  margin-bottom: 3rem;
+  margin-bottom: 2.5rem;
 }
 
 .reader-block {
   font-size: 1.1rem;
   line-height: 1.9;
-}
-
-.reader-block--paragraph {
-  text-indent: 1em;
-}
-
-.reader-block--quote {
-  border-left: 3px solid var(--accent);
-  margin-left: 0;
-  padding-left: 1rem;
-  color: #34443b;
-}
-
-.reader-block--table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.reader-block--table td {
-  border: 1px solid var(--border);
-  padding: 0.5rem;
+  overflow-wrap: break-word;
 }
 
 .settings-list {
@@ -567,11 +636,11 @@ a:hover {
 .field input {
   box-sizing: border-box;
   width: 100%;
-  min-height: 2.8rem;
+  min-height: 2.45rem;
   border: 1px solid var(--border);
   border-radius: 5px;
   background: var(--surface);
-  padding: 0.55rem 0.7rem;
+  padding: 0.45rem 0.6rem;
   color: var(--text);
   font: inherit;
 }
