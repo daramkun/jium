@@ -96,19 +96,25 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to works_url
   end
 
-  test "work detail page links short form page title to read mode only" do
+  test "short form work show redirects to primary page read mode" do
     work = create_work(user: @author, title: "Short")
     sign_in @author
 
     get work_url(work)
 
+    assert_redirected_to work_page_url(work, work.primary_page)
+  end
+
+  test "short form work title links to primary page read mode from author list" do
+    work = create_work(user: @author, title: "Short")
+    sign_in @author
+
+    get works_url
+
     assert_response :success
-    assert_select "h2", text: "페이지"
-    assert_select "input[placeholder='챕터 제목']", count: 0
-    assert_select "a[href='#{work_page_path(work, work.primary_page)}']", text: "단문 1"
+    assert_select "a[href='#{work_page_path(work, work.primary_page)}']", text: "Short"
+    assert_select "a[href='#{work_path(work)}']", text: "Short", count: 0
     assert_select "a[href='#{edit_work_page_path(work, work.primary_page)}']", text: "페이지 편집", count: 0
-    assert_select "p", text: /블록/, count: 0
-    assert_select "[contenteditable='true']", count: 0
   end
 
   test "work detail page shows non-clickable chapters and page read links" do

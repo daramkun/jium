@@ -9,6 +9,8 @@ class WorksController < ApplicationController
 
   def show
     WorkInitializer.ensure_default_structure!(@work)
+    redirect_to work_page_path(@work, @work.primary_page) and return if @work.short_form? && @work.primary_page.present?
+
     @chapters = @work.chapters.includes(pages: :content_blocks).order(:position)
   end
 

@@ -50,4 +50,10 @@ module WorksHelper
 
     tag.figure(safe_join([ image_node, caption ].compact), class: "reader-block reader-block--image")
   end
+
+  def work_entry_path(work)
+    return work_page_path(work, work.primary_page) if work.short_form? && work.primary_page.present?
+
+    work_path(work)
+  end
 end
