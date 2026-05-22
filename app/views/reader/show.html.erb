@@ -21,7 +21,7 @@
       <% chapter.pages.order(:position).each do |page| %>
         <section class="reader-page-section">
           <% unless @work.short_form? %>
-            <h3><%= page.title %></h3>
+            <h3><%= page.display_title %></h3>
           <% end %>
           <% page.content_blocks.order(:position).each do |block| %>
             <%= render_content_block(block) %>

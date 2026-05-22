@@ -1,4 +1,4 @@
-<% content_for :title, "#{@page.title} 편집 - Jium" %>
+<% content_for :title, "#{@page.display_title} 편집 - Jium" %>
 
 <main class="page-shell editor-shell">
   <header class="page-heading">
@@ -9,7 +9,7 @@
           / <%= link_to @page.chapter.title, edit_work_chapter_path(@work, @page.chapter) %>
         <% end %>
       </p>
-      <h1><%= @page.title %></h1>
+      <h1><%= @page.display_title %></h1>
     </div>
     <nav>
       <%= link_to "읽기", work_page_path(@work, @page), class: "button button--ghost" %>
@@ -27,7 +27,6 @@
         <div class="inline-form">
           <%= form.hidden_field :chapter_id, value: @page.chapter_id %>
           <%= form.number_field :position, min: 1, required: true %>
-          <%= form.text_field :title, required: true %>
         </div>
       <% end %>
 

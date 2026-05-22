@@ -71,13 +71,13 @@ class PagesController < ApplicationController
   end
 
   def page_params
-    params.require(:page).permit(:title, :position, :chapter_id)
+    params.require(:page).permit(:position, :chapter_id)
   end
 
   def page_create_params
     permitted = params.require(:page).permit(:position, :chapter_id)
     chapter = @work.chapters.find(permitted[:chapter_id])
-    position = permitted[:position].presence || chapter.pages.count + 1
-    permitted.merge(title: "#{chapter.title} #{position}")
+    permitted[:position] = permitted[:position].presence || chapter.pages.count + 1
+    permitted
   end
 end

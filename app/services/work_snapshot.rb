@@ -23,7 +23,7 @@ class WorkSnapshot
   def self.page_snapshot(page)
     {
       id: page.id,
-      title: page.title,
+      display_title: page.display_title,
       position: page.position,
       blocks: page.content_blocks.order(:position).map do |block|
         {

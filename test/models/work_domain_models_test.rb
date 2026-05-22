@@ -38,7 +38,7 @@ class WorkDomainModelsTest < ActiveSupport::TestCase
     first_work = Work.create!(user: @author, title: "First")
     second_work = Work.create!(user: @author, title: "Second")
     chapter = Chapter.create!(work: first_work, title: "Chapter", position: 1)
-    page = Page.new(work: second_work, chapter:, title: "Page", position: 1)
+    page = Page.new(work: second_work, chapter:, position: 1)
 
     assert_not page.valid?
     assert_includes page.errors[:chapter], "must belong to the same work"
@@ -47,7 +47,7 @@ class WorkDomainModelsTest < ActiveSupport::TestCase
   test "content blocks preserve page order and allow draft text" do
     work = Work.create!(user: @author, title: "First")
     chapter = Chapter.create!(work:, title: "Chapter", position: 1)
-    page = Page.create!(work:, chapter:, title: "Page", position: 1)
+    page = Page.create!(work:, chapter:, position: 1)
     ContentBlock.create!(page:, block_type: :paragraph, position: 1, body: "Body")
 
     duplicate = ContentBlock.new(page:, block_type: :quote, position: 1, body: "Quote")
@@ -87,7 +87,7 @@ class WorkDomainModelsTest < ActiveSupport::TestCase
   test "cover images attach to a work only" do
     work = Work.create!(user: @author, title: "Covered")
     chapter = Chapter.create!(work:, title: "Chapter", position: 1)
-    page = Page.create!(work:, chapter:, title: "Page", position: 1)
+    page = Page.create!(work:, chapter:, position: 1)
     block = ContentBlock.create!(page:, block_type: :image, position: 1)
 
     invalid_cover = ImageAttachment.new(
@@ -115,12 +115,12 @@ class WorkDomainModelsTest < ActiveSupport::TestCase
     assert_equal 1, work.chapters.count
     assert_equal "단문", work.default_chapter.title
     assert_equal work.default_chapter, work.primary_page.chapter
-    assert_equal "본문", work.primary_page.title
+    assert_equal "단문 1", work.primary_page.display_title
   end
 
   test "page requires chapter" do
     work = Work.create!(user: @author, title: "First")
-    page = Page.new(work:, title: "Page", position: 1)
+    page = Page.new(work:, position: 1)
 
     assert_not page.valid?
     assert_includes page.errors[:chapter], "must exist"

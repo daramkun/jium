@@ -34,7 +34,7 @@
             <% chapter.pages.order(:position).each do |page| %>
               <article class="item-row">
                 <div>
-                  <h2><%= link_to "#{page.position}. #{page.title}", work_page_path(@work, page) %></h2>
+                  <h2><%= link_to page.display_title, work_page_path(@work, page) %></h2>
                   <p><%= page.content_blocks.count %>개 블록</p>
                 </div>
                 <nav>
@@ -50,7 +50,7 @@
       <% if (page = @work.primary_page) %>
         <article class="item-row">
           <div>
-            <h2><%= link_to page.title, work_page_path(@work, page) %></h2>
+            <h2><%= link_to page.display_title, work_page_path(@work, page) %></h2>
             <p>단문 기본 페이지</p>
           </div>
           <nav>

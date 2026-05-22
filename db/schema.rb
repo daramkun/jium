@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_21_143000) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_22_001000) do
   create_table "chapters", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "position", null: false
@@ -62,7 +62,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_21_143000) do
     t.integer "chapter_id", null: false
     t.datetime "created_at", null: false
     t.integer "position", null: false
-    t.string "title", null: false
     t.datetime "updated_at", null: false
     t.integer "work_id", null: false
     t.index ["chapter_id"], name: "index_pages_on_chapter_id"

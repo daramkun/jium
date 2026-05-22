@@ -51,7 +51,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     work = Work.find_by!(title: "Draft")
     assert_redirected_to work_url(work)
     assert_equal [ "daily", "essay" ], work.tags.order(:normalized_name).pluck(:normalized_name)
-    assert_equal "본문", work.primary_page.title
+    assert_equal "단문 1", work.primary_page.display_title
     assert_equal "단문", work.default_chapter.title
 
     patch work_url(work), params: {
@@ -105,7 +105,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h2", text: "페이지"
     assert_select "input[placeholder='챕터 제목']", count: 0
-    assert_select "a[href='#{work_page_path(work, work.primary_page)}']", text: "본문"
+    assert_select "a[href='#{work_page_path(work, work.primary_page)}']", text: "단문 1"
     assert_select "a[href='#{edit_work_page_path(work, work.primary_page)}']", text: "페이지 편집"
     assert_select "[contenteditable='true']", count: 0
   end
@@ -113,7 +113,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
   test "work detail page shows non-clickable chapters and page read links" do
     work = create_work(user: @author, title: "Novel", work_type: :novel)
     chapter = work.chapters.create!(title: "1장", position: 1)
-    page = work.pages.create!(chapter:, title: "첫 페이지", position: 1)
+    page = work.pages.create!(chapter:, position: 1)
     page.content_blocks.create!(block_type: :paragraph, position: 1, body: "본문")
     sign_in @author
 
@@ -126,10 +126,10 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{new_work_chapter_path(work)}']", text: "챕터 추가"
     assert_select ".page-heading .button--small[href='#{new_work_chapter_path(work)}']", text: "챕터 추가"
     assert_select "a[href='#{new_work_page_path(work, chapter_id: chapter.id)}']", text: "페이지 추가"
-    assert_select "a[href='#{work_page_path(work, page)}']", text: "1. 첫 페이지"
+    assert_select "a[href='#{work_page_path(work, page)}']", text: "1장 1"
     assert_select "a[href='#{edit_work_page_path(work, page)}']", text: "페이지 편집"
     assert_select "input[placeholder='챕터 제목']", count: 0
-    assert_select "input[value='첫 페이지']", count: 0
+    assert_select "input[value='1장 1']", count: 0
   end
 
   test "chapter new screen creates a chapter separately" do
@@ -155,7 +155,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
   test "chapter edit screen does not manage pages" do
     work = create_work(user: @author, title: "Novel", work_type: :novel)
     chapter = work.chapters.create!(title: "1장", position: 1)
-    page = work.pages.create!(chapter:, title: "첫 페이지", position: 1)
+    page = work.pages.create!(chapter:, position: 1)
     sign_in @author
 
     get edit_work_chapter_url(work, chapter)
@@ -184,7 +184,8 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
       }
     end
 
-    page = chapter.pages.find_by!(title: "1장 1")
+    page = chapter.pages.find_by!(position: 1)
+    assert_equal "1장 1", page.display_title
     assert_redirected_to edit_work_page_url(work, page)
   end
 
