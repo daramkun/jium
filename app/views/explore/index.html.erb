@@ -9,18 +9,17 @@
     <%= link_to "찜목록", work_favorites_path, class: "button button--ghost" if authenticated? %>
   </header>
 
+  <%= form_with url: explore_index_path, method: :get, class: "inline-form explore-filter" do |form| %>
+    <%= form.search_field :q, value: params[:q], placeholder: "작품 또는 작성자 검색" %>
+    <%= form.text_field :tag, value: params[:tag], placeholder: "태그" %>
+    <%= form.select :work_type, [["전체 유형", ""], *enum_options_for(Work, :work_type)], selected: params[:work_type] %>
+    <%= form.submit "검색", class: "button button--ghost" %>
+  <% end %>
+
   <section class="explore-section">
     <header class="section-heading">
       <h2>작품</h2>
     </header>
-
-    <%= form_with url: explore_index_path, method: :get, class: "inline-form explore-filter" do |form| %>
-      <%= form.search_field :q, value: params[:q], placeholder: "제목 검색" %>
-      <%= form.hidden_field :author_q, value: params[:author_q] if params[:author_q].present? %>
-      <%= form.text_field :tag, value: params[:tag], placeholder: "태그" %>
-      <%= form.select :work_type, [["전체 유형", ""], *enum_options_for(Work, :work_type)], selected: params[:work_type] %>
-      <%= form.submit "검색", class: "button button--ghost" %>
-    <% end %>
 
     <section class="item-list">
       <% @works.each do |work| %>
@@ -42,14 +41,6 @@
     <header class="section-heading">
       <h2>작성자</h2>
     </header>
-
-    <%= form_with url: explore_index_path, method: :get, class: "inline-form explore-filter" do |form| %>
-      <%= form.hidden_field :q, value: params[:q] if params[:q].present? %>
-      <%= form.hidden_field :tag, value: params[:tag] if params[:tag].present? %>
-      <%= form.hidden_field :work_type, value: params[:work_type] if params[:work_type].present? %>
-      <%= form.search_field :author_q, value: params[:author_q], placeholder: "작성자 이름 또는 이메일" %>
-      <%= form.submit "검색", class: "button button--ghost" %>
-    <% end %>
 
     <section class="item-list">
       <% @authors.each do |author| %>
