@@ -21,6 +21,6 @@ class SettingsController < ApplicationController
   private
 
   def settings_params
-    params.require(:user).permit(:preferred_locale)
+    params.require(:user).permit(:preferred_locale, :preferred_theme)
   end
 end

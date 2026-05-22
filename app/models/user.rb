@@ -22,6 +22,7 @@ class User < ApplicationRecord
   validates :email, uniqueness: { case_sensitive: false }
   validates :display_name, presence: true, length: { maximum: 80 }
   validates :preferred_locale, inclusion: { in: I18n.available_locales.map(&:to_s) }, allow_blank: true
+  validates :preferred_theme, inclusion: { in: %w[system light dark] }
   validates :password, length: { minimum: 8 }, allow_nil: true
   validates :password, confirmation: true
   validates :password_digest, presence: true, unless: :external_provider_account?

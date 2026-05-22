@@ -177,6 +177,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{work_page_path(work, page)}']", text: "1장 1"
     assert_select "a[href='#{edit_work_page_path(work, page)}']", text: "페이지 편집", count: 0
     assert_select "p", text: /블록/, count: 0
+    assert_select ".chapter-listing p", text: /개 페이지/, count: 0
     assert_select "input[placeholder='챕터 제목']", count: 0
     assert_select "input[value='1장 1']", count: 0
   end

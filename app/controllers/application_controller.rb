@@ -15,7 +15,7 @@ class ApplicationController < ActionController::Base
 
   around_action :switch_locale
 
-  helper_method :current_user, :authenticated?, :available_locales, :reader_font_options, :selected_reader_font, :reader_font_class
+  helper_method :current_user, :authenticated?, :available_locales, :reader_font_options, :selected_reader_font, :reader_font_class, :theme_class
 
   def default_url_options
     I18n.locale == I18n.default_locale ? {} : { locale: I18n.locale }
@@ -53,6 +53,10 @@ class ApplicationController < ActionController::Base
 
   def reader_font_class
     "reader-font-#{selected_reader_font.tr("_", "-")}"
+  end
+
+  def theme_class
+    "theme-#{current_user&.preferred_theme.presence || "system"}"
   end
 
   def current_user

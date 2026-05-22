@@ -1,6 +1,6 @@
 <% content_for :title, "설정 - Jium" %>
 
-<main class="page-shell editor-shell">
+<main class="page-shell editor-shell settings-page">
   <header class="page-heading">
     <h1>설정</h1>
   </header>
@@ -10,6 +10,8 @@
     <%= form_with model: current_user, url: settings_path, method: :patch, class: "inline-form" do |form| %>
       <%= form.label :preferred_locale, "표시 언어" %>
       <%= form.select :preferred_locale, available_locales.map { |locale| [ locale == :ko ? "한국어" : "English", locale ] }, include_blank: "브라우저 언어 사용" %>
+      <%= form.label :preferred_theme, "테마" %>
+      <%= form.select :preferred_theme, [["시스템 설정", "system"], ["밝게", "light"], ["어둡게", "dark"]] %>
       <%= form.submit "저장", class: "button button--primary" %>
     <% end %>
   </section>
