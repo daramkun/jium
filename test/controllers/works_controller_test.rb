@@ -86,6 +86,30 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Hello <strong>world</strong>", blocks.first.body
   end
 
+  test "uploads editor image and persists it through document html" do
+    work = create_work(user: @author, title: "Draft")
+    sign_in @author
+    upload = uploaded_file("\x89PNG\r\n\x1A\npayload", "image/png", "body.png")
+
+    assert_difference -> { ImageAttachment.count }, 1 do
+      post work_page_image_attachments_url(work, work.primary_page), params: { image: upload }
+    end
+
+    assert_response :created
+    payload = JSON.parse(response.body)
+    attachment = ImageAttachment.find(payload.fetch("id"))
+    assert_nil attachment.content_block
+    assert_equal image_attachment_path(attachment), payload.fetch("url")
+
+    patch work_page_url(work, work.primary_page), params: {
+      document_html: %(<figure data-image-attachment-id="#{attachment.id}" contenteditable="false"><img src="#{payload.fetch("url")}" alt=""></figure>)
+    }
+
+    image_block = work.primary_page.content_blocks.order(:position).last
+    assert_equal "image", image_block.block_type
+    assert_equal image_block, attachment.reload.content_block
+  end
+
   test "prevents another user from editing a work" do
     work = create_work(user: @author, title: "Private")
     other_user = create_user(email: "other@example.com", display_name: "Other")
@@ -241,6 +265,8 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h2", text: "본문"
     assert_select "[contenteditable='true']", count: 1
+    assert_select "input[type='file'][name='image']", count: 0
+    assert_select ".rich-text__hint", text: /드래그하거나 붙여넣어/
     assert_select ".block-editor", count: 0
     assert_select "input[type='number']", count: 0
   end
@@ -256,5 +282,16 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "strong", text: "mode"
     assert_select "a[href='#{edit_work_page_path(work, work.primary_page)}']", text: "페이지 편집"
     assert_select "[contenteditable='true']", count: 0
+  end
+
+  private
+
+  def uploaded_file(content, content_type, filename)
+    tempfile = Tempfile.new(filename)
+    tempfile.binmode
+    tempfile.write(content.b)
+    tempfile.rewind
+
+    Rack::Test::UploadedFile.new(tempfile.path, content_type, true, original_filename: filename)
   end
 end

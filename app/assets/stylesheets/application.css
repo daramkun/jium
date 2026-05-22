@@ -646,6 +646,12 @@ a:hover {
   padding: 0 0.55rem;
 }
 
+.rich-text__hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
 .rich-text__editor {
   min-height: 8rem;
   max-width: 100%;

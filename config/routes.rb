@@ -6,6 +6,7 @@ Rails.application.routes.draw do
   resources :works do
     resources :chapters, only: [ :new, :edit, :create, :update, :destroy ]
     resources :pages, only: [ :show, :new, :edit, :create, :update, :destroy ]
+    post "pages/:page_id/image_attachments", to: "image_attachments#create", as: :page_image_attachments
     resources :content_blocks, only: [ :create, :update, :destroy ]
     resources :share_invitations, only: [ :create, :destroy ]
     resources :work_revisions, only: [ :index ]

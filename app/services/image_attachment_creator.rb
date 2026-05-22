@@ -55,4 +55,27 @@ class ImageAttachmentCreator
       encoding_status: ENV["JIUM_REENCODE_IMAGES_TO_WEBP"] == "true" ? :encoded : :original
     )
   end
+
+  def self.create_body_upload!(user:, work:, upload:)
+    validation = ImageUploadValidator.call(upload)
+    raise ArgumentError, validation.error unless validation.valid?
+
+    key = "body/#{SecureRandom.uuid}-#{upload.original_filename}"
+    provider = ENV.fetch("JIUM_IMAGE_STORAGE_PROVIDER", "local")
+    ImageStorage.build(provider:).store(upload, key:)
+
+    work.image_attachments.create!(
+      user:,
+      purpose: :body,
+      storage_provider: provider,
+      storage_key: key,
+      filename: upload.original_filename,
+      content_type: upload.content_type,
+      byte_size: upload.size,
+      original_content_type: upload.content_type,
+      original_byte_size: upload.size,
+      encoded_content_type: ENV["JIUM_REENCODE_IMAGES_TO_WEBP"] == "true" ? "image/webp" : upload.content_type,
+      encoding_status: ENV["JIUM_REENCODE_IMAGES_TO_WEBP"] == "true" ? :encoded : :original
+    )
+  end
 end
