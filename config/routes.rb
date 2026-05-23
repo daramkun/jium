@@ -33,4 +33,5 @@ Rails.application.routes.draw do
   end
 
   get "up" => "rails/health#show", as: :rails_health_check
+  get ":slug", to: "author_works#show", as: :author_works, constraints: { slug: /[a-z0-9][a-z0-9_-]*/ }
 end

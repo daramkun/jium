@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_23_002000) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_23_003000) do
   create_table "author_favorites", force: :cascade do |t|
     t.integer "author_id", null: false
     t.datetime "created_at", null: false
@@ -129,9 +129,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_002000) do
     t.string "provider"
     t.string "provider_uid"
     t.integer "role", default: 0, null: false
+    t.string "slug", null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["provider", "provider_uid"], name: "index_users_on_provider_and_provider_uid", unique: true
+    t.index ["slug"], name: "index_users_on_slug", unique: true
   end
 
   create_table "work_favorites", force: :cascade do |t|

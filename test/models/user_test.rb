@@ -11,6 +11,21 @@ class UserTest < ActiveSupport::TestCase
 
     assert_equal "writer@example.com", user.email
     assert_equal "Writer", user.display_name
+    assert_equal "writer", user.slug
+  end
+
+  test "generates unique slugs from email local part" do
+    first = create_user(email: "writer@example.com", display_name: "Writer")
+    second = create_user(email: "writer@another.example", display_name: "Other Writer")
+
+    assert_equal "writer", first.slug
+    assert_equal "writer-2", second.slug
+  end
+
+  test "does not generate reserved route slugs" do
+    user = create_user(email: "works@example.com", display_name: "Works")
+
+    assert_equal "works-user", user.slug
   end
 
   test "requires a password for local accounts" do

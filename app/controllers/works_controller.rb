@@ -7,10 +7,7 @@ class WorksController < ApplicationController
   before_action :require_work_management, only: [ :show, :edit, :update, :destroy ]
 
   def index
-    works = current_user.admin? ? Work.active.includes(:user).latest : current_user.works.latest
-    @page = page_number
-    @works = works.offset((@page - 1) * PAGE_SIZE).limit(PAGE_SIZE)
-    @has_next_page = works.offset(@page * PAGE_SIZE).exists?
+    redirect_to author_works_path(current_user)
   end
 
   def show
@@ -67,7 +64,7 @@ class WorksController < ApplicationController
 
   def destroy
     @work.soft_delete!
-    redirect_to works_path, notice: "작품을 삭제했습니다."
+    redirect_to author_works_path(current_user), notice: "작품을 삭제했습니다."
   end
 
   private
@@ -79,7 +76,7 @@ class WorksController < ApplicationController
   def require_work_management
     return if WorkAccessPolicy.new(current_user, @work).manage?
 
-    redirect_to works_path, alert: "작품을 수정할 권한이 없습니다."
+    redirect_to author_works_path(current_user), alert: "작품을 수정할 권한이 없습니다."
   end
 
   def work_params

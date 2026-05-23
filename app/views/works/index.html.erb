@@ -1,9 +1,12 @@
-<% content_for :title, "내 작품 - Jium" %>
+<% author = @author || current_user %>
+<% own_work_list = defined?(@own_work_list) ? @own_work_list : true %>
+<% page_title = own_work_list ? "내 작품" : "#{author.display_name}의 작품" %>
+<% content_for :title, "#{page_title} - Jium" %>
 
 <main class="page-shell">
   <header class="page-heading">
-    <h1>내 작품</h1>
-    <%= link_to "새 작품", new_work_path, class: "button button--primary" %>
+    <h1><%= page_title %></h1>
+    <%= link_to "새 작품", new_work_path, class: "button button--primary" if own_work_list %>
   </header>
 
   <section class="item-list">
@@ -11,19 +14,30 @@
       <article class="item-row">
         <div>
           <h2><%= link_to work.title, work_entry_path(work) %></h2>
-          <p><%= work.user.display_name %> · <%= enum_label(work, :work_type, work.work_type) %> · <%= enum_label(work, :visibility, work.visibility) %> · <%= enum_label(work, :status, work.status) %></p>
+          <p>
+            <%= link_to work.user.display_name, author_works_path(work.user) %>
+            · <%= enum_label(work, :work_type, work.work_type) %>
+            <% if own_work_list %>
+              · <%= enum_label(work, :visibility, work.visibility) %>
+            <% end %>
+            · <%= enum_label(work, :status, work.status) %>
+          </p>
         </div>
         <nav>
+          <%= work_favorite_button(work, favorite_work_ids: @favorite_work_ids || []) unless own_work_list %>
           <%= link_to "상세", work_entry_path(work), class: "button button--ghost" %>
-          <%= link_to "편집", edit_work_path(work), class: "button button--ghost" %>
+          <%= link_to "편집", edit_work_path(work), class: "button button--ghost" if own_work_list %>
           <%= link_to "읽기", reader_path(work), class: "button button--ghost" %>
         </nav>
       </article>
     <% end %>
+    <% if @works.empty? %>
+      <p class="empty-state"><%= own_work_list ? "작품이 없습니다." : "공개 작품이 없습니다." %></p>
+    <% end %>
   </section>
 
   <nav class="pagination" aria-label="작품 페이지">
-    <%= link_to "이전", works_path(page: @page - 1), class: "button button--ghost" if @page > 1 %>
-    <%= link_to "다음", works_path(page: @page + 1), class: "button button--ghost" if @has_next_page %>
+    <%= link_to "이전", author_works_path(author, page: @page - 1), class: "button button--ghost" if @page > 1 %>
+    <%= link_to "다음", author_works_path(author, page: @page + 1), class: "button button--ghost" if @has_next_page %>
   </nav>
 </main>

@@ -18,11 +18,20 @@ class User < ApplicationRecord
 
   before_validation :normalize_email
   before_validation :normalize_display_name
+  before_validation :set_slug
   before_validation :apply_environment_admin_role
+
+  RESERVED_SLUGS = %w[
+    admin authors explore image_attachments reader registration session settings up work_favorites works
+  ].freeze
 
   validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :email, uniqueness: { case_sensitive: false }
   validates :display_name, presence: true, length: { maximum: 80 }
+  validates :slug, presence: true,
+    uniqueness: { case_sensitive: false },
+    format: { with: /\A[a-z0-9][a-z0-9_-]*\z/ },
+    exclusion: { in: RESERVED_SLUGS }
   validates :preferred_locale, inclusion: { in: I18n.available_locales.map(&:to_s) }, allow_blank: true
   validates :preferred_theme, inclusion: { in: %w[system light dark] }
   validates :password, length: { minimum: 8 }, allow_nil: true
@@ -38,6 +47,10 @@ class User < ApplicationRecord
     user&.authenticate(password)
   end
 
+  def to_param
+    slug
+  end
+
   private
 
   def normalize_email
@@ -46,6 +59,29 @@ class User < ApplicationRecord
 
   def normalize_display_name
     self.display_name = display_name.to_s.strip
+  end
+
+  def set_slug
+    self.slug = unique_generated_slug if slug.blank?
+    self.slug = slug.to_s.strip.downcase
+  end
+
+  def generated_slug
+    email.to_s.split("@").first.to_s.gsub(/[^a-zA-Z0-9_-]+/, "-").gsub(/\A-+|-+\z/, "").presence || "user"
+  end
+
+  def unique_generated_slug
+    base_slug = generated_slug.downcase
+    base_slug = "#{base_slug}-user" if RESERVED_SLUGS.include?(base_slug)
+    candidate = base_slug
+    suffix = 2
+
+    while self.class.where.not(id:).exists?(slug: candidate)
+      candidate = "#{base_slug}-#{suffix}"
+      suffix += 1
+    end
+
+    candidate
   end
 
   def apply_environment_admin_role

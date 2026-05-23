@@ -26,7 +26,7 @@
         <article class="item-row work-card">
           <div>
             <h2><%= link_to work.title, reader_path(work) %></h2>
-            <p><%= link_to work.user.display_name, explore_index_path(author_id: work.user_id) %> · <%= work.tags.map(&:name).join(", ") %></p>
+            <p><%= link_to work.user.display_name, author_works_path(work.user) %> · <%= work.tags.map(&:name).join(", ") %></p>
           </div>
           <nav>
             <%= work_favorite_button(work, favorite_work_ids: @favorite_work_ids) %>
@@ -49,7 +49,7 @@
       <% @authors.each do |author| %>
         <article class="item-row">
           <div>
-            <h2><%= link_to author.display_name, explore_index_path(author_id: author.id) %></h2>
+            <h2><%= link_to author.display_name, author_works_path(author) %></h2>
             <p><%= author.public_works_count %>개 공개 작품</p>
           </div>
           <% if authenticated? && author != current_user %>

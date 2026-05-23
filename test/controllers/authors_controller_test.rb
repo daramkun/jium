@@ -13,6 +13,7 @@ class AuthorsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h2", text: "Space Author"
     assert_select "h2", text: "Hidden Author", count: 0
+    assert_select "a[href='#{author_works_path(author)}']", text: "Space Author"
     assert_select "a[href='#{explore_index_path}']", text: "탐색"
     assert_select "a[href='#{work_favorites_path}']", text: "찜목록"
 

@@ -37,7 +37,7 @@
               <span class="role-badge">관리자</span>
               <%= link_to "관리", admin_users_path, class: "button button--ghost" %>
             <% end %>
-            <%= link_to "내 작품", works_path, class: "button button--ghost" %>
+            <%= link_to "내 작품", author_works_path(current_user), class: "button button--ghost" %>
             <%= link_to "찜목록", work_favorites_path, class: "button button--ghost" %>
             <%= link_to "탐색", explore_index_path, class: "button button--ghost" %>
             <%= button_to "로그아웃", session_path, method: :delete, class: "button button--ghost" %>

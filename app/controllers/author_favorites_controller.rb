@@ -17,6 +17,6 @@ class AuthorFavoritesController < ApplicationController
   private
 
   def set_author
-    @author = User.find(params[:author_id])
+    @author = User.find_by!(slug: params[:author_id])
   end
 end

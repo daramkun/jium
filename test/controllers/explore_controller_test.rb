@@ -49,7 +49,7 @@ class ExploreControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{author_favorite_path(author)}'] button", text: "찜"
   end
 
-  test "links work authors to their public work list" do
+  test "links work authors to their author work page" do
     author = create_user(email: "author@example.com", display_name: "Space Author")
     other_author = create_user(email: "other@example.com", display_name: "Other Author")
     create_work(user: author, title: "Author Public", visibility: :public_visibility, status: :published)
@@ -58,12 +58,13 @@ class ExploreControllerTest < ActionDispatch::IntegrationTest
     get explore_index_url
 
     assert_response :success
-    assert_select "a[href='#{explore_index_path(author_id: author.id)}']", text: "Space Author"
+    assert_select "a[href='#{author_works_path(author)}']", text: "Space Author"
 
-    get explore_index_url, params: { author_id: author.id }
+    get author_works_url(author)
 
     assert_response :success
-    assert_select "h2", text: "Author Public"
+    assert_select "h1", text: "Space Author의 작품"
+    assert_select "h2 a", text: "Author Public"
     assert_select "h2", text: "Other Public", count: 0
   end
 

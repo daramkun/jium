@@ -76,7 +76,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
 
     assert_not_nil work.reload.deleted_at
     assert_equal [ page_id ], work.all_pages.deleted.pluck(:id)
-    assert_redirected_to works_url
+    assert_redirected_to author_works_url(@author)
   end
 
   test "deletes chapters by marking chapter and pages deleted" do
@@ -159,24 +159,46 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
 
     get edit_work_url(work)
 
-    assert_redirected_to works_url
+    assert_redirected_to author_works_url(other_user)
   end
 
   test "work index is paginated" do
     12.times { |index| create_work(user: @author, title: "Work #{index}") }
     sign_in @author
 
-    get works_url
+    get author_works_url(@author)
 
     assert_response :success
+    assert_select "h1", text: "내 작품"
     assert_select ".item-row", count: 10
     assert_select ".pagination a", text: "다음"
 
-    get works_url(page: 2)
+    get author_works_url(@author, page: 2)
 
     assert_response :success
     assert_select ".item-row", count: 2
     assert_select ".pagination a", text: "이전"
+  end
+
+  test "authenticated work index redirects to the signed in author's page" do
+    sign_in @author
+
+    get works_url
+
+    assert_redirected_to author_works_url(@author)
+  end
+
+  test "public author work page shows only public works" do
+    public_work = create_work(user: @author, title: "Public", visibility: :public_visibility, status: :published)
+    create_work(user: @author, title: "Private", visibility: :private_visibility, status: :published)
+
+    get author_works_url(@author)
+
+    assert_response :success
+    assert_select "h1", text: "Author의 작품"
+    assert_select "a[href='#{work_page_path(public_work, public_work.primary_page)}']", text: "Public"
+    assert_select "h2", text: "Private", count: 0
+    assert_select "a", text: "편집", count: 0
   end
 
   test "short form work show redirects to primary page read mode" do
@@ -192,7 +214,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     work = create_work(user: @author, title: "Short")
     sign_in @author
 
-    get works_url
+    get author_works_url(@author)
 
     assert_response :success
     assert_select "a[href='#{work_page_path(work, work.primary_page)}']", text: "Short"
