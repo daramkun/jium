@@ -1,5 +1,6 @@
 class User < ApplicationRecord
-  has_many :works, dependent: :destroy
+  has_many :works, -> { active }
+  has_many :all_works, class_name: "Work", dependent: :destroy, inverse_of: :user
   has_many :image_attachments, dependent: :destroy
   has_many :work_revisions, dependent: :destroy
   has_many :sent_share_invitations, class_name: "ShareInvitation", foreign_key: :inviter_id, dependent: :destroy, inverse_of: :inviter
@@ -8,7 +9,7 @@ class User < ApplicationRecord
   has_many :favorite_authors, through: :author_favorites, source: :author
   has_many :favorited_by_relationships, class_name: "AuthorFavorite", foreign_key: :author_id, dependent: :destroy, inverse_of: :author
   has_many :work_favorites, dependent: :destroy
-  has_many :favorite_works, through: :work_favorites, source: :work
+  has_many :favorite_works, -> { active }, through: :work_favorites, source: :work
 
   has_secure_password validations: false
 

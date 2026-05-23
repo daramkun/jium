@@ -36,14 +36,14 @@ class ChaptersController < ApplicationController
   end
 
   def destroy
-    @work.chapters.find(params[:id]).destroy!
+    @work.chapters.find(params[:id]).soft_delete!
     redirect_to edit_work_path(@work), notice: "챕터를 삭제했습니다."
   end
 
   private
 
   def set_work
-    @work = Work.find(params[:work_id])
+    @work = Work.active.find(params[:work_id])
   end
 
   def require_work_management

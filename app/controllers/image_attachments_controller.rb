@@ -30,7 +30,7 @@ class ImageAttachmentsController < ApplicationController
   private
 
   def set_editable_work_and_page
-    @work = Work.find(params[:work_id])
+    @work = Work.active.find(params[:work_id])
     @page = @work.pages.find(params[:page_id])
   end
 
@@ -43,6 +43,7 @@ class ImageAttachmentsController < ApplicationController
   def attachment_public_or_readable?(attachment)
     return false unless attachment.active?
     return true if attachment.work.blank?
+    return false if attachment.work.deleted?
 
     WorkAccessPolicy.new(current_user, attachment.work).read?
   end

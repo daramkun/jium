@@ -11,6 +11,7 @@ class WorkAccessPolicy
   end
 
   def read?
+    return false if work.deleted?
     return true if work.public_visibility? && !work.archived?
     return false if user.blank?
     return true if manage?

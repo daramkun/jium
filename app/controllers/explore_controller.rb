@@ -37,7 +37,7 @@ class ExploreController < ApplicationController
 
     ActiveRecord::Base.sanitize_sql_array(
       [
-        "COUNT(CASE WHEN works.visibility = ? AND works.status != ? THEN 1 END)",
+        "COUNT(CASE WHEN works.deleted_at IS NULL AND works.visibility = ? AND works.status != ? THEN 1 END)",
         public_visibility,
         archived
       ]

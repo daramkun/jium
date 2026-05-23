@@ -64,10 +64,52 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Published", work.title
     assert_predicate work, :public_visibility?
     assert_equal 2, work.work_revisions.count
+    page_id = work.primary_page.id
 
-    assert_difference -> { Work.count }, -1 do
-      delete work_url(work)
+    assert_no_difference -> { Work.count } do
+      assert_no_difference -> { Chapter.count } do
+        assert_no_difference -> { Page.count } do
+          delete work_url(work)
+        end
+      end
     end
+
+    assert_not_nil work.reload.deleted_at
+    assert_equal [ page_id ], work.all_pages.deleted.pluck(:id)
+    assert_redirected_to works_url
+  end
+
+  test "deletes chapters by marking chapter and pages deleted" do
+    work = create_work(user: @author, title: "Novel", work_type: :novel)
+    chapter = work.chapters.create!(title: "1장", position: 1)
+    page = chapter.pages.create!(position: 1)
+    sign_in @author
+
+    assert_no_difference -> { Chapter.count } do
+      assert_no_difference -> { Page.count } do
+        delete work_chapter_url(work, chapter)
+      end
+    end
+
+    assert_not_nil chapter.reload.deleted_at
+    assert_not_nil page.reload.deleted_at
+    assert_empty work.chapters.where(id: chapter.id)
+    assert_redirected_to edit_work_url(work)
+  end
+
+  test "deletes pages by marking page deleted" do
+    work = create_work(user: @author, title: "Novel", work_type: :novel)
+    chapter = work.chapters.create!(title: "1장", position: 1)
+    page = chapter.pages.create!(position: 1)
+    sign_in @author
+
+    assert_no_difference -> { Page.count } do
+      delete work_page_url(work, page)
+    end
+
+    assert_not_nil page.reload.deleted_at
+    assert_empty chapter.pages.where(id: page.id)
+    assert_redirected_to work_url(work)
   end
 
   test "updates page content through wysiwyg document html" do

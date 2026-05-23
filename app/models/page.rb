@@ -1,4 +1,6 @@
 class Page < ApplicationRecord
+  include SoftDeletable
+
   belongs_to :work
   belongs_to :chapter
   has_many :content_blocks, dependent: :destroy
@@ -6,7 +8,7 @@ class Page < ApplicationRecord
   before_validation :assign_work_from_chapter
 
   validates :position, numericality: { only_integer: true, greater_than: 0 }
-  validates :position, uniqueness: { scope: [ :work_id, :chapter_id ] }
+  validates :position, uniqueness: { scope: [ :work_id, :chapter_id ], conditions: -> { active } }
   validate :chapter_belongs_to_work
 
   def display_title

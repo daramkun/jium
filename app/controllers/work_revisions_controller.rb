@@ -14,6 +14,6 @@ class WorkRevisionsController < ApplicationController
   private
 
   def set_work
-    @work = Work.find(params[:work_id])
+    @work = Work.active.find(params[:work_id])
   end
 end

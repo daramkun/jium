@@ -14,7 +14,7 @@ class ContentBlocksController < ApplicationController
   end
 
   def update
-    block = ContentBlock.joins(:page).where(pages: { work_id: @work.id }).find(params[:id])
+    block = editable_block_scope.find(params[:id])
     block.update!(content_block_params)
     attach_body_image_if_present!(block)
     WorkRevisionRecorder.record!(work: @work, user: current_user, summary: "블록 저장", changed_fields: %i[content])
@@ -24,7 +24,7 @@ class ContentBlocksController < ApplicationController
   end
 
   def destroy
-    block = ContentBlock.joins(:page).where(pages: { work_id: @work.id }).find(params[:id])
+    block = editable_block_scope.find(params[:id])
     page = block.page
     block.image_attachment&.mark_pending_delete!
     block.destroy!
@@ -35,7 +35,7 @@ class ContentBlocksController < ApplicationController
   private
 
   def set_work
-    @work = Work.find(params[:work_id])
+    @work = Work.active.find(params[:work_id])
   end
 
   def require_work_management
@@ -46,6 +46,10 @@ class ContentBlocksController < ApplicationController
 
   def content_block_params
     params.require(:content_block).permit(:block_type, :position, :body, metadata: {})
+  end
+
+  def editable_block_scope
+    ContentBlock.joins(:page).where(pages: { work_id: @work.id, deleted_at: nil })
   end
 
   def attach_body_image_if_present!(block)

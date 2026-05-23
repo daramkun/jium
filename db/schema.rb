@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_22_004000) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_23_000000) do
   create_table "author_favorites", force: :cascade do |t|
     t.integer "author_id", null: false
     t.datetime "created_at", null: false
@@ -23,11 +23,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_004000) do
 
   create_table "chapters", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.datetime "deleted_at"
     t.integer "position", null: false
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.integer "work_id", null: false
-    t.index ["work_id", "position"], name: "index_chapters_on_work_id_and_position", unique: true
+    t.index ["deleted_at"], name: "index_chapters_on_deleted_at"
+    t.index ["work_id", "position"], name: "index_chapters_on_work_id_and_position", unique: true, where: "deleted_at IS NULL"
     t.index ["work_id"], name: "index_chapters_on_work_id"
   end
 
@@ -71,11 +73,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_004000) do
   create_table "pages", force: :cascade do |t|
     t.integer "chapter_id", null: false
     t.datetime "created_at", null: false
+    t.datetime "deleted_at"
     t.integer "position", null: false
     t.datetime "updated_at", null: false
     t.integer "work_id", null: false
     t.index ["chapter_id"], name: "index_pages_on_chapter_id"
-    t.index ["work_id", "chapter_id", "position"], name: "index_pages_on_work_id_and_chapter_id_and_position", unique: true
+    t.index ["deleted_at"], name: "index_pages_on_deleted_at"
+    t.index ["work_id", "chapter_id", "position"], name: "index_pages_on_work_id_and_chapter_id_and_position", unique: true, where: "deleted_at IS NULL"
     t.index ["work_id"], name: "index_pages_on_work_id"
   end
 
@@ -153,6 +157,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_004000) do
     t.bigint "cover_image_attachment_id"
     t.datetime "created_at", null: false
     t.integer "current_revision_number", default: 0, null: false
+    t.datetime "deleted_at"
     t.datetime "published_at"
     t.integer "status", default: 0, null: false
     t.string "title", null: false
@@ -161,6 +166,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_004000) do
     t.integer "visibility", default: 0, null: false
     t.integer "work_type", default: 0, null: false
     t.index ["cover_image_attachment_id"], name: "index_works_on_cover_image_attachment_id"
+    t.index ["deleted_at"], name: "index_works_on_deleted_at"
     t.index ["user_id"], name: "index_works_on_user_id"
   end
 

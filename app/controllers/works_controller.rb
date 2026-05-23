@@ -7,7 +7,7 @@ class WorksController < ApplicationController
   before_action :require_work_management, only: [ :show, :edit, :update, :destroy ]
 
   def index
-    works = current_user.admin? ? Work.includes(:user).latest : current_user.works.latest
+    works = current_user.admin? ? Work.active.includes(:user).latest : current_user.works.latest
     @page = page_number
     @works = works.offset((@page - 1) * PAGE_SIZE).limit(PAGE_SIZE)
     @has_next_page = works.offset(@page * PAGE_SIZE).exists?
@@ -66,14 +66,14 @@ class WorksController < ApplicationController
   end
 
   def destroy
-    @work.destroy!
+    @work.soft_delete!
     redirect_to works_path, notice: "작품을 삭제했습니다."
   end
 
   private
 
   def set_work
-    @work = Work.find(params[:id])
+    @work = Work.active.find(params[:id])
   end
 
   def require_work_management

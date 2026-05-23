@@ -55,14 +55,14 @@ class PagesController < ApplicationController
   def destroy
     redirect_to edit_work_path(@work), alert: "단문은 페이지를 직접 관리하지 않습니다." and return if @work.short_form?
 
-    @work.pages.find(params[:id]).destroy!
+    @work.pages.find(params[:id]).soft_delete!
     redirect_to work_path(@work), notice: "페이지를 삭제했습니다."
   end
 
   private
 
   def set_work
-    @work = Work.find(params[:work_id])
+    @work = Work.active.find(params[:work_id])
   end
 
   def require_work_management

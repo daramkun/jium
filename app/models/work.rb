@@ -1,9 +1,13 @@
 class Work < ApplicationRecord
+  include SoftDeletable
+
   belongs_to :user
   belongs_to :cover_image_attachment, class_name: "ImageAttachment", optional: true
 
-  has_many :chapters, dependent: :destroy
-  has_many :pages, dependent: :destroy
+  has_many :chapters, -> { active }
+  has_many :all_chapters, class_name: "Chapter", dependent: :destroy, inverse_of: :work
+  has_many :pages, -> { active }
+  has_many :all_pages, class_name: "Page", dependent: :destroy, inverse_of: :work
   has_many :work_tags, dependent: :destroy
   has_many :tags, through: :work_tags
   has_many :work_revisions, dependent: :destroy
@@ -20,8 +24,16 @@ class Work < ApplicationRecord
   validates :current_revision_number, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validate :cover_image_belongs_to_work
 
-  scope :publicly_visible, -> { public_visibility.where.not(status: :archived) }
+  scope :publicly_visible, -> { active.public_visibility.where.not(status: :archived) }
   scope :latest, -> { order(Arel.sql("COALESCE(works.published_at, works.updated_at) DESC")) }
+
+  def soft_delete!(deleted_time = Time.current)
+    transaction do
+      all_pages.active.update_all(deleted_at: deleted_time, updated_at: deleted_time)
+      all_chapters.active.update_all(deleted_at: deleted_time, updated_at: deleted_time)
+      update!(deleted_at: deleted_time)
+    end
+  end
 
   def default_chapter
     chapters.order(:position).first
