@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_23_003000) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_23_004000) do
   create_table "author_favorites", force: :cascade do |t|
     t.integer "author_id", null: false
     t.datetime "created_at", null: false
@@ -75,6 +75,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_003000) do
     t.datetime "created_at", null: false
     t.datetime "deleted_at"
     t.integer "position", null: false
+    t.integer "recommendations_count", default: 0, null: false
     t.datetime "updated_at", null: false
     t.integer "work_id", null: false
     t.index ["chapter_id"], name: "index_pages_on_chapter_id"
@@ -96,6 +97,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_003000) do
     t.index ["page_id"], name: "index_reader_access_logs_on_page_id"
     t.index ["user_id"], name: "index_reader_access_logs_on_user_id"
     t.index ["work_id"], name: "index_reader_access_logs_on_work_id"
+  end
+
+  create_table "recommendations", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "recommendable_id", null: false
+    t.string "recommendable_type", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["recommendable_type", "recommendable_id"], name: "index_recommendations_on_recommendable"
+    t.index ["user_id", "recommendable_type", "recommendable_id"], name: "index_recommendations_on_user_and_target", unique: true
+    t.index ["user_id"], name: "index_recommendations_on_user_id"
   end
 
   create_table "share_invitations", force: :cascade do |t|
@@ -128,6 +140,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_003000) do
     t.string "preferred_theme", default: "system", null: false
     t.string "provider"
     t.string "provider_uid"
+    t.integer "recommendations_count", default: 0, null: false
     t.integer "role", default: 0, null: false
     t.string "slug", null: false
     t.datetime "updated_at", null: false
@@ -177,6 +190,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_003000) do
     t.integer "current_revision_number", default: 0, null: false
     t.datetime "deleted_at"
     t.datetime "published_at"
+    t.integer "recommendations_count", default: 0, null: false
     t.integer "status", default: 0, null: false
     t.string "title", null: false
     t.datetime "updated_at", null: false
@@ -200,6 +214,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_003000) do
   add_foreign_key "reader_access_logs", "pages"
   add_foreign_key "reader_access_logs", "users"
   add_foreign_key "reader_access_logs", "works"
+  add_foreign_key "recommendations", "users"
   add_foreign_key "share_invitations", "users", column: "invitee_id"
   add_foreign_key "share_invitations", "users", column: "inviter_id"
   add_foreign_key "share_invitations", "works"

@@ -11,6 +11,8 @@ class User < ApplicationRecord
   has_many :favorited_by_relationships, class_name: "AuthorFavorite", foreign_key: :author_id, dependent: :destroy, inverse_of: :author
   has_many :work_favorites, dependent: :destroy
   has_many :favorite_works, -> { active }, through: :work_favorites, source: :work
+  has_many :recommendations, dependent: :destroy
+  has_many :received_recommendations, as: :recommendable, class_name: "Recommendation", dependent: :destroy
 
   has_secure_password validations: false
 

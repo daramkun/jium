@@ -16,6 +16,7 @@ class Work < ApplicationRecord
   has_many :share_invitations, dependent: :destroy
   has_many :work_favorites, dependent: :destroy
   has_many :favorited_by_users, through: :work_favorites, source: :user
+  has_many :recommendations, as: :recommendable, dependent: :destroy
 
   enum :work_type, { short_form: 0, novel: 1 }, default: :short_form
   enum :visibility, { private_visibility: 0, public_visibility: 1, invited_visibility: 2 }, default: :private_visibility

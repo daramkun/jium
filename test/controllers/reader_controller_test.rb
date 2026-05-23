@@ -23,6 +23,7 @@ class ReaderControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: "Public"
     assert_select "[data-controller='reader-content']"
+    assert_select ".reader-actions .recommendation-count", text: "추천 0"
     assert_select ".reader-block", count: 0
     assert_no_match "Hello", response.body
   end
@@ -41,6 +42,7 @@ class ReaderControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".reader-block script", count: 0
     assert_select "strong", text: "safe"
+    assert_select ".reader-page-meta", text: /작성/
     assert_select ".reader-fingerprint"
   end
 

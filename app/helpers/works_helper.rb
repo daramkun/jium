@@ -101,4 +101,31 @@ module WorksHelper
       button_to "찜", work_favorite_path(work), class: "button button--primary"
     end
   end
+
+  def recommendation_button(recommendable, recommendation_path:, recommended:)
+    count = number_with_delimiter(recommendable.recommendations_count)
+    label = "추천 #{count}"
+    return tag.span(label, class: "recommendation-count") unless authenticated? && recommendable_owner(recommendable) != current_user
+
+    if recommended
+      button_to "추천 취소 #{count}", recommendation_path, method: :delete, class: "button button--ghost"
+    else
+      button_to label, recommendation_path, class: "button button--primary"
+    end
+  end
+
+  def recommended?(recommendable)
+    authenticated? && current_user.recommendations.exists?(recommendable:)
+  end
+
+  def recommendable_owner(recommendable)
+    case recommendable
+    when User
+      recommendable
+    when Work
+      recommendable.user
+    when Page
+      recommendable.work.user
+    end
+  end
 end

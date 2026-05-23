@@ -14,6 +14,11 @@
       <p><%= @work.user.display_name %></p>
       <h1><%= @work.title %></h1>
       <p><%= @work.tags.order(:name).pluck(:name).join(", ") %></p>
+      <nav class="reader-actions">
+        <%= recommendation_button(@work.user, recommendation_path: author_recommendation_path(@work.user), recommended: recommended?(@work.user)) %>
+        <%= recommendation_button(@work, recommendation_path: work_recommendation_path(@work), recommended: recommended?(@work)) %>
+        <%= work_favorite_button(@work, favorite_work_ids: @favorite_work_ids || []) %>
+      </nav>
     </header>
 
     <p class="reader-load-status" data-reader-content-target="status">본문을 불러오는 중입니다.</p>

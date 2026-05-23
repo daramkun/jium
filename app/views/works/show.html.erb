@@ -7,6 +7,8 @@
       <h1><%= @work.title %></h1>
     </div>
     <nav>
+      <%= recommendation_button(@work.user, recommendation_path: author_recommendation_path(@work.user), recommended: recommended?(@work.user)) %>
+      <%= recommendation_button(@work, recommendation_path: work_recommendation_path(@work), recommended: recommended?(@work)) %>
       <% if @work.novel? %>
         <%= link_to "챕터 추가", new_work_chapter_path(@work), class: "button button--primary button--small" %>
       <% end %>
@@ -44,7 +46,16 @@
                   <%= hidden_field_tag :return_to, work_path(@work) %>
                 <% end %>
 
-                <h2><%= link_to page.display_title, work_page_path(@work, page) %></h2>
+                <div>
+                  <h2><%= link_to page.display_title, work_page_path(@work, page) %></h2>
+                  <p class="reader-page-meta">
+                    작성 <%= l(page.created_at, format: :long) %>
+                    · 수정 <%= l(page.updated_at, format: :long) %>
+                  </p>
+                </div>
+                <nav>
+                  <%= recommendation_button(page, recommendation_path: work_page_recommendation_path(@work, page), recommended: recommended?(page)) %>
+                </nav>
               </article>
             <% end %>
           </div>

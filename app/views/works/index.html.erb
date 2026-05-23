@@ -24,6 +24,8 @@
           </p>
         </div>
         <nav>
+          <%= recommendation_button(work.user, recommendation_path: author_recommendation_path(work.user), recommended: recommended?(work.user)) unless own_work_list %>
+          <%= recommendation_button(work, recommendation_path: work_recommendation_path(work), recommended: recommended?(work)) unless own_work_list %>
           <%= work_favorite_button(work, favorite_work_ids: @favorite_work_ids || []) unless own_work_list %>
           <%= link_to "상세", work_entry_path(work), class: "button button--ghost" %>
           <%= link_to "편집", edit_work_path(work), class: "button button--ghost" if own_work_list %>

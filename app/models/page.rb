@@ -5,6 +5,7 @@ class Page < ApplicationRecord
   belongs_to :chapter
   has_many :content_blocks, dependent: :destroy
   has_many :reader_access_logs, dependent: :nullify
+  has_many :recommendations, as: :recommendable, dependent: :destroy
 
   before_validation :assign_work_from_chapter
 

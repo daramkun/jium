@@ -383,9 +383,11 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller='reader-content']"
     assert_select ".reader-page--locked[oncontextmenu='return false']"
     assert_select "strong", text: "mode", count: 0
-    assert_select "h1 + .reader-font-switch select[name=reader_font]"
+    assert_select ".reader-toolbar .reader-font-switch select[name=reader_font]"
+    assert_select ".reader-date-line", text: /작성/
     assert_select ".site-header .font-switch", count: 0
     assert_select "form[action='#{work_favorite_path(work)}']", count: 0
+    assert_select ".recommendation-count", text: "추천 0"
     assert_select "a[href='#{edit_work_page_path(work, work.primary_page)}']", text: "페이지 편집"
     assert_select "[contenteditable='true']", count: 0
 
