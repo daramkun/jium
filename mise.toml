@@ -1,2 +1,48 @@
 [tools]
 ruby = "latest"
+
+[tasks.setup]
+description = "Install dependencies and prepare the development database"
+run = "bin/setup --skip-server"
+
+[tasks.dev]
+description = "Run the Rails development server on all interfaces"
+run = "bin/rails server -b 0.0.0.0 -p ${PORT:-3000}"
+
+[tasks.server]
+description = "Alias for the Rails development server"
+run = "bin/rails server -b 0.0.0.0 -p ${PORT:-3000}"
+
+[tasks.db-prepare]
+description = "Prepare the Rails database"
+run = "bin/rails db:prepare"
+
+[tasks.test]
+description = "Run the Rails test suite"
+run = "bin/rails test"
+
+[tasks.lint]
+description = "Run Ruby style checks"
+run = "bin/rubocop"
+
+[tasks.security]
+description = "Run Brakeman security analysis"
+run = "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
+
+[tasks.audit]
+description = "Run dependency vulnerability audit"
+run = "bin/bundler-audit"
+
+[tasks.build]
+description = "Precompile production assets"
+run = "RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 bin/rails assets:precompile"
+
+[tasks.ci]
+description = "Run the same checks as config/ci.rb"
+run = [
+  "bin/setup --skip-server",
+  "bin/rubocop",
+  "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error",
+  "bin/rails test",
+  "RAILS_ENV=test bin/rails db:seed:replant",
+]
