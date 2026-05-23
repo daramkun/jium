@@ -1,6 +1,6 @@
 require "test_helper"
 
-class HomeControllerTest < ActionDispatch::IntegrationTest
+class RootControllerTest < ActionDispatch::IntegrationTest
   test "root shows the explore page" do
     get root_url
 

@@ -261,67 +261,6 @@ a:hover {
   color: var(--danger);
 }
 
-.home {
-  min-height: calc(100vh - 4.6rem);
-  display: grid;
-  align-content: center;
-  gap: 3rem;
-  box-sizing: border-box;
-  padding: 4rem clamp(1.25rem, 5vw, 5rem);
-}
-
-.home__intro {
-  max-width: 48rem;
-}
-
-.home__eyebrow {
-  margin: 0 0 1rem;
-  color: var(--accent);
-  font-weight: 700;
-  letter-spacing: 0;
-}
-
-.home h1 {
-  margin: 0;
-  font-size: clamp(2.5rem, 7vw, 5.5rem);
-  line-height: 1.02;
-  letter-spacing: 0;
-}
-
-.home__intro p:last-child {
-  max-width: 38rem;
-  margin: 1.5rem 0 0;
-  color: var(--muted);
-  font-size: 1.125rem;
-  line-height: 1.7;
-}
-
-.home__status {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: 1rem;
-  max-width: 56rem;
-}
-
-.home__status div {
-  border-top: 2px solid var(--accent);
-  padding-top: 1rem;
-}
-
-.home__status strong,
-.home__status span {
-  display: block;
-}
-
-.home__status strong {
-  margin-bottom: 0.4rem;
-}
-
-.home__status span {
-  color: var(--muted);
-  line-height: 1.5;
-}
-
 .page-shell,
 .reader-page {
   box-sizing: border-box;
