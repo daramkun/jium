@@ -6,6 +6,7 @@ class PagesController < ApplicationController
   def show
     @page = @work.pages.includes(content_blocks: :image_attachment).find(params[:id])
     @favorite_work_ids = authenticated? ? current_user.work_favorites.where(work: @work).pluck(:work_id) : []
+    @reader_content_token = reader_content_token(@work)
   end
 
   def new
@@ -40,6 +41,7 @@ class PagesController < ApplicationController
     end
 
     ActiveRecord::Base.transaction do
+      @work.update!(reader_settings_params)
       page.update!(page_params) if @work.novel?
       PageDocument.apply!(page:, html: params[:document_html], user: current_user, image_upload: params[:image]) if params.key?(:document_html)
       WorkRevisionRecorder.record!(work: @work, user: current_user, summary: "페이지 저장", changed_fields: %i[page content])
@@ -79,6 +81,10 @@ class PagesController < ApplicationController
 
   def page_params
     params.require(:page).permit(:chapter_id)
+  end
+
+  def reader_settings_params
+    params.fetch(:work, {}).permit(:allow_reader_interactions)
   end
 
   def page_create_params

@@ -15,18 +15,20 @@ module WorksHelper
     )
   end
 
-  def render_content_block(block)
+  def render_content_block(block, include_fingerprint: false)
+    fingerprint = include_fingerprint ? reader_fingerprint_span : nil
+
     case block.block_type
     when "paragraph"
-      tag.p(safe_inline_text(block.body), class: "reader-block reader-block--paragraph")
+      tag.p(safe_join([ safe_inline_text(block.body), fingerprint ].compact), class: "reader-block reader-block--paragraph")
     when "quote"
-      tag.blockquote(safe_inline_text(block.body), class: "reader-block reader-block--quote")
+      tag.blockquote(safe_join([ safe_inline_text(block.body), fingerprint ].compact), class: "reader-block reader-block--quote")
     when "separator"
       tag.hr(class: "reader-block reader-block--separator")
     when "table"
-      render_table_block(block)
+      render_table_block(block, fingerprint:)
     when "image"
-      render_image_block(block)
+      render_image_block(block, fingerprint:)
     end
   end
 
@@ -34,21 +36,54 @@ module WorksHelper
     sanitize(value.to_s, tags: %w[strong em b i br], attributes: [])
   end
 
-  def render_table_block(block)
+  def render_table_block(block, fingerprint: nil)
     rows = block.metadata.fetch("rows", block.body.to_s).to_s.lines.map { |line| line.strip.split("|") }
     tag.table(class: "reader-block reader-block--table") do
-      safe_join(rows.map do |row|
+      table_rows = rows.map do |row|
         tag.tr { safe_join(row.map { |cell| tag.td(sanitize(cell.strip, tags: [], attributes: [])) }) }
-      end)
+      end
+      table_rows << tag.caption(fingerprint, class: "reader-fingerprint") if fingerprint.present?
+      safe_join(table_rows)
     end
   end
 
-  def render_image_block(block)
+  def render_image_block(block, fingerprint: nil)
     image = block.image_attachment
     image_node = image.present? ? image_tag(image_attachment_path(image), alt: strip_tags(block.body.to_s)) : nil
     caption = block.body.present? ? tag.figcaption(safe_inline_text(block.body)) : nil
 
-    tag.figure(safe_join([ image_node, caption ].compact), class: "reader-block reader-block--image")
+    tag.figure(safe_join([ image_node, caption, fingerprint ].compact), class: "reader-block reader-block--image")
+  end
+
+  def reader_page_attributes(work, data: {})
+    locked = !work.allow_reader_interactions?
+    attributes = {
+      class: [ "reader-page", ("reader-page--locked" if locked) ].compact.join(" "),
+      data:
+    }
+    return attributes unless locked
+
+    attributes.merge(
+      oncopy: "return false",
+      oncut: "return false",
+      ondragstart: "return false",
+      oncontextmenu: "return false"
+    )
+  end
+
+  def reader_fingerprint_span
+    tag.span(reader_fingerprint_value, class: "reader-fingerprint", aria: { hidden: "true" })
+  end
+
+  def reader_fingerprint_value
+    source = [ current_user&.id || "guest", session.id, request.remote_ip ].join(":")
+    Digest::SHA256.hexdigest(source).first(16)
+  end
+
+  def reader_watermark_label
+    return "#{current_user.display_name} / #{current_user.email}" if authenticated?
+
+    "Guest / #{session.id.to_s.last(8)}"
   end
 
   def work_entry_path(work)

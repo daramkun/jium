@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_23_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_23_002000) do
   create_table "author_favorites", force: :cascade do |t|
     t.integer "author_id", null: false
     t.datetime "created_at", null: false
@@ -81,6 +81,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_000000) do
     t.index ["deleted_at"], name: "index_pages_on_deleted_at"
     t.index ["work_id", "chapter_id", "position"], name: "index_pages_on_work_id_and_chapter_id_and_position", unique: true, where: "deleted_at IS NULL"
     t.index ["work_id"], name: "index_pages_on_work_id"
+  end
+
+  create_table "reader_access_logs", force: :cascade do |t|
+    t.datetime "accessed_at", null: false
+    t.datetime "created_at", null: false
+    t.string "ip_address"
+    t.integer "page_id"
+    t.datetime "updated_at", null: false
+    t.string "user_agent"
+    t.integer "user_id"
+    t.integer "work_id", null: false
+    t.index ["accessed_at"], name: "index_reader_access_logs_on_accessed_at"
+    t.index ["page_id"], name: "index_reader_access_logs_on_page_id"
+    t.index ["user_id"], name: "index_reader_access_logs_on_user_id"
+    t.index ["work_id"], name: "index_reader_access_logs_on_work_id"
   end
 
   create_table "share_invitations", force: :cascade do |t|
@@ -154,6 +169,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_000000) do
   end
 
   create_table "works", force: :cascade do |t|
+    t.boolean "allow_reader_interactions", default: false, null: false
     t.bigint "cover_image_attachment_id"
     t.datetime "created_at", null: false
     t.integer "current_revision_number", default: 0, null: false
@@ -179,6 +195,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_000000) do
   add_foreign_key "image_attachments", "works"
   add_foreign_key "pages", "chapters"
   add_foreign_key "pages", "works"
+  add_foreign_key "reader_access_logs", "pages"
+  add_foreign_key "reader_access_logs", "users"
+  add_foreign_key "reader_access_logs", "works"
   add_foreign_key "share_invitations", "users", column: "invitee_id"
   add_foreign_key "share_invitations", "users", column: "inviter_id"
   add_foreign_key "share_invitations", "works"

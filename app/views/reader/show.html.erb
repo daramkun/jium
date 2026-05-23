@@ -1,6 +1,11 @@
 <% content_for :title, "#{@work.title} - Jium" %>
 
-<main class="reader-page" oncopy="return false" oncut="return false" ondragstart="return false" oncontextmenu="return false">
+<%= tag.main(**reader_page_attributes(@work, data: {
+  controller: "reader-content",
+  reader_content_url_value: reader_content_path(@work),
+  reader_content_token_value: @reader_content_token
+})) do %>
+  <aside class="reader-watermark" aria-hidden="true"><%= reader_watermark_label %></aside>
   <article class="reader-work">
     <header class="reader-header">
       <% if @work.cover_image_attachment.present? %>
@@ -11,23 +16,7 @@
       <p><%= @work.tags.order(:name).pluck(:name).join(", ") %></p>
     </header>
 
-    <% @chapters.each do |chapter| %>
-      <% unless @work.short_form? %>
-        <section class="reader-chapter">
-          <h2><%= chapter.title %></h2>
-        </section>
-      <% end %>
-
-      <% chapter.pages.order(:position).each do |page| %>
-        <section class="reader-page-section">
-          <% unless @work.short_form? %>
-            <h3><%= page.display_title %></h3>
-          <% end %>
-          <% page.content_blocks.order(:position).each do |block| %>
-            <%= render_content_block(block) %>
-          <% end %>
-        </section>
-      <% end %>
-    <% end %>
+    <p class="reader-load-status" data-reader-content-target="status">본문을 불러오는 중입니다.</p>
+    <div data-reader-content-target="content"></div>
   </article>
-</main>
+<% end %>

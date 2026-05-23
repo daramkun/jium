@@ -1,6 +1,11 @@
 <% content_for :title, "#{@page.display_title} - Jium" %>
 
-<main class="reader-page" oncopy="return false" oncut="return false" ondragstart="return false" oncontextmenu="return false">
+<%= tag.main(**reader_page_attributes(@work, data: {
+  controller: "reader-content",
+  reader_content_url_value: work_page_reader_content_path(@work, @page),
+  reader_content_token_value: @reader_content_token
+})) do %>
+  <aside class="reader-watermark" aria-hidden="true"><%= reader_watermark_label %></aside>
   <article class="reader-work">
     <header class="reader-header">
       <p>
@@ -22,9 +27,8 @@
     </header>
 
     <section class="reader-page-section">
-      <% @page.content_blocks.order(:position).each do |block| %>
-        <%= render_content_block(block) %>
-      <% end %>
+      <p class="reader-load-status" data-reader-content-target="status">본문을 불러오는 중입니다.</p>
+      <div data-reader-content-target="content"></div>
     </section>
   </article>
-</main>
+<% end %>

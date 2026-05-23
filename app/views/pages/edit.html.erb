@@ -47,6 +47,14 @@
         <%= hidden_field_tag :document_html, "", data: { rich_text_target: "input" } %>
       </div>
 
+      <div class="form-grid">
+        <label class="check-option">
+          <%= hidden_field_tag "work[allow_reader_interactions]", "0" %>
+          <%= check_box_tag "work[allow_reader_interactions]", "1", @work.allow_reader_interactions? %>
+          <span>읽기 화면에서 복사, 드래그, 우클릭을 허용합니다.</span>
+        </label>
+      </div>
+
       <%= form.submit "페이지 저장", class: "button button--primary" %>
     <% end %>
   </section>

@@ -345,6 +345,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "[contenteditable='true']", count: 1
     assert_select "input[type='file'][name='image']", count: 0
     assert_select ".rich-text__hint", text: /드래그하거나 붙여넣어/
+    assert_select "input[type='checkbox'][name='work[allow_reader_interactions]']"
     assert_select ".block-editor", count: 0
     assert_select "input[type='number']", count: 0
   end
@@ -357,12 +358,39 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     get work_page_url(work, work.primary_page)
 
     assert_response :success
-    assert_select "strong", text: "mode"
+    assert_select "[data-controller='reader-content']"
+    assert_select ".reader-page--locked[oncontextmenu='return false']"
+    assert_select "strong", text: "mode", count: 0
     assert_select "h1 + .reader-font-switch select[name=reader_font]"
     assert_select ".site-header .font-switch", count: 0
     assert_select "form[action='#{work_favorite_path(work)}']", count: 0
     assert_select "a[href='#{edit_work_page_path(work, work.primary_page)}']", text: "페이지 편집"
     assert_select "[contenteditable='true']", count: 0
+
+    token = css_select("[data-reader-content-token-value]").first["data-reader-content-token-value"]
+    post work_page_reader_content_url(work, work.primary_page), params: { reader_token: token }
+
+    assert_response :success
+    assert_select "strong", text: "mode"
+  end
+
+  test "page update saves reader interaction setting" do
+    work = create_work(user: @author, title: "Short")
+    sign_in @author
+
+    patch work_page_url(work, work.primary_page), params: {
+      document_html: "<p>Read mode</p>",
+      work: { allow_reader_interactions: "1" }
+    }
+
+    assert_redirected_to work_page_url(work, work.primary_page)
+    assert_predicate work.reload, :allow_reader_interactions?
+
+    get work_page_url(work, work.primary_page)
+
+    assert_response :success
+    assert_select ".reader-page--locked", count: 0
+    assert_select "[oncontextmenu]", count: 0
   end
 
   private

@@ -3,6 +3,7 @@ class User < ApplicationRecord
   has_many :all_works, class_name: "Work", dependent: :destroy, inverse_of: :user
   has_many :image_attachments, dependent: :destroy
   has_many :work_revisions, dependent: :destroy
+  has_many :reader_access_logs, dependent: :nullify
   has_many :sent_share_invitations, class_name: "ShareInvitation", foreign_key: :inviter_id, dependent: :destroy, inverse_of: :inviter
   has_many :received_share_invitations, class_name: "ShareInvitation", foreign_key: :invitee_id, dependent: :destroy, inverse_of: :invitee
   has_many :author_favorites, dependent: :destroy

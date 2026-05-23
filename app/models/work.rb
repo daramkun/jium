@@ -11,6 +11,7 @@ class Work < ApplicationRecord
   has_many :work_tags, dependent: :destroy
   has_many :tags, through: :work_tags
   has_many :work_revisions, dependent: :destroy
+  has_many :reader_access_logs, dependent: :destroy
   has_many :image_attachments, dependent: :nullify
   has_many :share_invitations, dependent: :destroy
   has_many :work_favorites, dependent: :destroy

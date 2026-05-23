@@ -79,6 +79,17 @@ class ApplicationController < ActionController::Base
     redirect_to root_path, alert: "관리자 권한이 필요합니다."
   end
 
+  def reader_content_token(work)
+    Rails.application.message_verifier(:reader_content).generate(
+      { "work_id" => work.id, "user_id" => current_user&.id, "reader_session_key" => reader_session_key },
+      expires_in: 5.minutes
+    )
+  end
+
+  def reader_session_key
+    session[:reader_session_key] ||= SecureRandom.hex(16)
+  end
+
   def start_new_session_for(user)
     reset_session
     session[:user_id] = user.id

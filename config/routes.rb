@@ -21,6 +21,8 @@ Rails.application.routes.draw do
     resources :work_revisions, only: [ :index ]
   end
   resources :image_attachments, only: [ :show ]
+  post "reader/:work_id/content", to: "reader_content#work", as: :reader_content
+  post "works/:work_id/pages/:page_id/reader_content", to: "reader_content#page", as: :work_page_reader_content
   resources :reader, only: [ :show ], param: :work_id
   resources :explore, only: [ :index ]
 
