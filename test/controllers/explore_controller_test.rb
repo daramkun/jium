@@ -49,6 +49,24 @@ class ExploreControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{author_favorite_path(author)}'] button", text: "찜"
   end
 
+  test "links work authors to their public work list" do
+    author = create_user(email: "author@example.com", display_name: "Space Author")
+    other_author = create_user(email: "other@example.com", display_name: "Other Author")
+    create_work(user: author, title: "Author Public", visibility: :public_visibility, status: :published)
+    create_work(user: other_author, title: "Other Public", visibility: :public_visibility, status: :published)
+
+    get explore_index_url
+
+    assert_response :success
+    assert_select "a[href='#{explore_index_path(author_id: author.id)}']", text: "Space Author"
+
+    get explore_index_url, params: { author_id: author.id }
+
+    assert_response :success
+    assert_select "h2", text: "Author Public"
+    assert_select "h2", text: "Other Public", count: 0
+  end
+
   test "searches authors even when they have no public works" do
     private_author = create_user(email: "private@example.com", display_name: "Private Author")
     create_work(user: private_author, title: "Private Draft", visibility: :private_visibility)

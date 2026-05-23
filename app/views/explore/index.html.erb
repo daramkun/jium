@@ -26,7 +26,7 @@
         <article class="item-row work-card">
           <div>
             <h2><%= link_to work.title, reader_path(work) %></h2>
-            <p><%= work.user.display_name %> · <%= work.tags.map(&:name).join(", ") %></p>
+            <p><%= link_to work.user.display_name, explore_index_path(author_id: work.user_id) %> · <%= work.tags.map(&:name).join(", ") %></p>
           </div>
           <nav>
             <%= work_favorite_button(work, favorite_work_ids: @favorite_work_ids) %>
