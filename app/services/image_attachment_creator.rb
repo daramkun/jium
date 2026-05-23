@@ -5,7 +5,7 @@ class ImageAttachmentCreator
     validation = ImageUploadValidator.call(upload)
     raise ArgumentError, validation.error unless validation.valid?
 
-    key = "covers/#{SecureRandom.uuid}-#{upload.original_filename}"
+    key = storage_key_for("covers", upload)
     provider = ENV.fetch("JIUM_IMAGE_STORAGE_PROVIDER", "local")
     ImageStorage.build(provider:).store(upload, key:)
 
@@ -32,7 +32,7 @@ class ImageAttachmentCreator
     validation = ImageUploadValidator.call(upload)
     raise ArgumentError, validation.error unless validation.valid?
 
-    key = "body/#{SecureRandom.uuid}-#{upload.original_filename}"
+    key = storage_key_for("body", upload)
     provider = ENV.fetch("JIUM_IMAGE_STORAGE_PROVIDER", "local")
     ImageStorage.build(provider:).store(upload, key:)
 
@@ -60,7 +60,7 @@ class ImageAttachmentCreator
     validation = ImageUploadValidator.call(upload)
     raise ArgumentError, validation.error unless validation.valid?
 
-    key = "body/#{SecureRandom.uuid}-#{upload.original_filename}"
+    key = storage_key_for("body", upload)
     provider = ENV.fetch("JIUM_IMAGE_STORAGE_PROVIDER", "local")
     ImageStorage.build(provider:).store(upload, key:)
 
@@ -77,5 +77,15 @@ class ImageAttachmentCreator
       encoded_content_type: ENV["JIUM_REENCODE_IMAGES_TO_WEBP"] == "true" ? "image/webp" : upload.content_type,
       encoding_status: ENV["JIUM_REENCODE_IMAGES_TO_WEBP"] == "true" ? :encoded : :original
     )
+  end
+
+  def self.storage_key_for(directory, upload)
+    "#{directory}/#{SecureRandom.uuid}-#{safe_filename(upload.original_filename)}"
+  end
+
+  def self.safe_filename(filename)
+    sanitized = File.basename(filename.to_s).gsub(/[^A-Za-z0-9._-]/, "_")
+    sanitized = sanitized.gsub(/\A\.+\z/, "")
+    sanitized.presence || "upload"
   end
 end

@@ -31,6 +31,25 @@ class ImageUploadValidatorTest < ActiveSupport::TestCase
     assert_path_exists Rails.root.join("storage", "images", work.cover_image_attachment.storage_key)
   end
 
+  test "sanitizes uploaded filename before building storage key" do
+    user = create_user(email: "author2@example.com")
+    work = create_work(user:, title: "Path Safe")
+    upload = uploaded_file("\x89PNG\r\n\x1A\npayload", "image/png", "../../../tmp/shell.php.png")
+
+    attachment = ImageAttachmentCreator.create_cover!(user:, work:, upload:)
+
+    assert_match %r{\Acovers/[0-9a-f-]+-shell\.php\.png\z}, attachment.storage_key
+    assert_path_exists Rails.root.join("storage", "images", attachment.storage_key)
+  end
+
+  test "local storage rejects keys that escape storage root" do
+    upload = uploaded_file("\x89PNG\r\n\x1A\npayload", "image/png", "cover.png")
+
+    assert_raises(ArgumentError) do
+      ImageStorage::Local.new.store(upload, key: "../../tmp/escaped.png")
+    end
+  end
+
   private
 
   def uploaded_file(content, content_type, filename)
