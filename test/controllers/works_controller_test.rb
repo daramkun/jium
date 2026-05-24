@@ -189,13 +189,16 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "public author work page shows only public works" do
+    reader = create_user(email: "reader@example.com", display_name: "Reader")
     public_work = create_work(user: @author, title: "Public", visibility: :public_visibility, status: :published)
     create_work(user: @author, title: "Private", visibility: :private_visibility, status: :published)
+    sign_in reader
 
     get author_works_url(@author)
 
     assert_response :success
     assert_select "h1", text: "Author의 작품"
+    assert_select "form[action='#{author_recommendation_path(@author)}'] button", text: "추천 0", count: 1
     assert_select "a[href='#{work_page_path(public_work, public_work.primary_page)}']", text: "Public"
     assert_select "h2", text: "Private", count: 0
     assert_select "a", text: "편집", count: 0
@@ -387,6 +390,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".reader-date-line", text: /작성/
     assert_select ".site-header .font-switch", count: 0
     assert_select "form[action='#{work_favorite_path(work)}']", count: 0
+    assert_select "form[action='#{author_recommendation_path(@author)}']", count: 0
     assert_select ".recommendation-count", text: "추천 0"
     assert_select "a[href='#{edit_work_page_path(work, work.primary_page)}']", text: "페이지 편집"
     assert_select "[contenteditable='true']", count: 0

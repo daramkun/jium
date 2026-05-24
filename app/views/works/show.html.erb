@@ -7,7 +7,6 @@
       <h1><%= @work.title %></h1>
     </div>
     <nav>
-      <%= recommendation_button(@work.user, recommendation_path: author_recommendation_path(@work.user), recommended: recommended?(@work.user)) %>
       <%= recommendation_button(@work, recommendation_path: work_recommendation_path(@work), recommended: recommended?(@work)) %>
       <% if @work.novel? %>
         <%= link_to "챕터 추가", new_work_chapter_path(@work), class: "button button--primary button--small" %>

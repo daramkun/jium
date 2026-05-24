@@ -46,6 +46,7 @@ class ExploreControllerTest < ActionDispatch::IntegrationTest
     assert_select ".section-heading h2", text: "작성자"
     assert_select "h2", text: "Space Author"
     assert_select "h2", text: "Hidden Author", count: 0
+    assert_select "form[action='#{author_recommendation_path(author)}']", count: 0
     assert_select "form[action='#{author_favorite_path(author)}'] button", text: "찜"
   end
 
@@ -59,6 +60,7 @@ class ExploreControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "a[href='#{author_works_path(author)}']", text: "Space Author"
+    assert_select "form[action='#{author_recommendation_path(author)}']", count: 0
 
     get author_works_url(author)
 

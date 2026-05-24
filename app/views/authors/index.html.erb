@@ -22,7 +22,6 @@
           <p><%= author.public_works_count %>개 공개 작품</p>
         </div>
         <nav>
-          <%= recommendation_button(author, recommendation_path: author_recommendation_path(author), recommended: recommended?(author)) %>
           <% if authenticated? && author != current_user %>
             <% if @favorite_author_ids.include?(author.id) %>
               <%= button_to "찜 해제", author_favorite_path(author), method: :delete, class: "button button--ghost" %>

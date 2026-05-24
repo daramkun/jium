@@ -6,7 +6,10 @@
 <main class="page-shell">
   <header class="page-heading">
     <h1><%= page_title %></h1>
-    <%= link_to "새 작품", new_work_path, class: "button button--primary" if own_work_list %>
+    <nav>
+      <%= recommendation_button(author, recommendation_path: author_recommendation_path(author), recommended: recommended?(author)) unless own_work_list %>
+      <%= link_to "새 작품", new_work_path, class: "button button--primary" if own_work_list %>
+    </nav>
   </header>
 
   <section class="item-list">
@@ -24,7 +27,6 @@
           </p>
         </div>
         <nav>
-          <%= recommendation_button(work.user, recommendation_path: author_recommendation_path(work.user), recommended: recommended?(work.user)) unless own_work_list %>
           <%= recommendation_button(work, recommendation_path: work_recommendation_path(work), recommended: recommended?(work)) unless own_work_list %>
           <%= work_favorite_button(work, favorite_work_ids: @favorite_work_ids || []) unless own_work_list %>
           <%= link_to "상세", work_entry_path(work), class: "button button--ghost" %>

@@ -23,6 +23,7 @@ class ReaderControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: "Public"
     assert_select "[data-controller='reader-content']"
+    assert_select ".reader-actions form[action='#{author_recommendation_path(@author)}']", count: 0
     assert_select ".reader-actions .recommendation-count", text: "추천 0"
     assert_select ".reader-block", count: 0
     assert_no_match "Hello", response.body

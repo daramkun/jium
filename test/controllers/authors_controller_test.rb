@@ -16,6 +16,7 @@ class AuthorsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{author_works_path(author)}']", text: "Space Author"
     assert_select "a[href='#{explore_index_path}']", text: "탐색"
     assert_select "a[href='#{work_favorites_path}']", text: "찜목록"
+    assert_select "form[action='#{author_recommendation_path(author)}']", count: 0
 
     assert_difference -> { reader.author_favorites.count }, 1 do
       post author_favorite_url(author)
