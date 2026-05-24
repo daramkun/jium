@@ -61,6 +61,14 @@ class User < ApplicationRecord
     slug
   end
 
+  def admin?
+    super || environment_admin?
+  end
+
+  def environment_admin?
+    AdminAccountPolicy.admin_email?(email)
+  end
+
   def currently_suspended?
     suspension_permanently_suspended? || (suspension_temporarily_suspended? && suspended_until.future?)
   end
@@ -99,7 +107,7 @@ class User < ApplicationRecord
   end
 
   def apply_environment_admin_role
-    return if admin?
+    return if role == "admin"
 
     self.role = :admin if AdminAccountPolicy.admin_email?(email)
   end

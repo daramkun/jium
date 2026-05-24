@@ -62,4 +62,15 @@ class UserTest < ActiveSupport::TestCase
   ensure
     ENV["JIUM_ADMIN_EMAILS"] = previous_admin_emails
   end
+
+  test "treats existing configured admin emails as admins without saving" do
+    user = create_user(email: "admin@example.com", display_name: "Admin")
+    user.update_column(:role, User.roles.fetch("user"))
+    previous_admin_emails = ENV["JIUM_ADMIN_EMAILS"]
+    ENV["JIUM_ADMIN_EMAILS"] = "admin@example.com"
+
+    assert_predicate user.reload, :admin?
+  ensure
+    ENV["JIUM_ADMIN_EMAILS"] = previous_admin_emails
+  end
 end

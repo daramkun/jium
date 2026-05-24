@@ -1,4 +1,7 @@
 require_relative "boot"
+require_relative "env_file"
+
+EnvFile.load
 
 require "rails/all"
 
