@@ -1,8 +1,28 @@
 en:
   time:
     formats:
-      same_year: "%b %-d %H:%M"
       other_year: "%Y-%m-%d %H:%M"
+  datetime:
+    relative:
+      now: "just now"
+      ago: "%{count} %{unit} ago"
+      from_now: "in %{count} %{unit}"
+      units:
+        minute:
+          one: "minute"
+          other: "minutes"
+        hour:
+          one: "hour"
+          other: "hours"
+        day:
+          one: "day"
+          other: "days"
+        week:
+          one: "week"
+          other: "weeks"
+        month:
+          one: "month"
+          other: "months"
   activerecord:
     attributes:
       work:

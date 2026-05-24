@@ -1,8 +1,18 @@
 ko:
   time:
     formats:
-      same_year: "%m월 %d일 %H:%M"
       other_year: "%Y년 %m월 %d일 %H:%M"
+  datetime:
+    relative:
+      now: "방금 전"
+      ago: "%{count}%{unit} 전"
+      from_now: "%{count}%{unit} 후"
+      units:
+        minute: "분"
+        hour: "시간"
+        day: "일"
+        week: "주"
+        month: "개월"
   activerecord:
     attributes:
       work:
