@@ -73,6 +73,25 @@ class ReaderControllerTest < ActionDispatch::IntegrationTest
     assert_select ".reader-page-meta", text: /조회 1/, count: 2
   end
 
+  test "counts each page only once per ip address" do
+    work = create_work(user: @author, title: "Public", visibility: :public_visibility, status: :published)
+    page = work.primary_page
+
+    get reader_url(work)
+    token = css_select("[data-reader-content-token-value]").first["data-reader-content-token-value"]
+
+    assert_difference -> { page.reload.views_count }, 1 do
+      post reader_content_url(work), params: { reader_token: token }
+    end
+
+    assert_no_difference -> { page.reload.views_count } do
+      post reader_content_url(work), params: { reader_token: token }
+    end
+
+    assert_response :success
+    assert_select ".reader-page-meta", text: /조회 1/
+  end
+
   test "increments a single page view through page content endpoint" do
     work = create_work(user: @author, title: "Public", visibility: :public_visibility, status: :published)
     page = work.primary_page
@@ -89,12 +108,12 @@ class ReaderControllerTest < ActionDispatch::IntegrationTest
     page_token = css_select("[data-reader-content-token-value]").first["data-reader-content-token-value"]
 
     assert_select "[data-reader-content-target='viewsCount']", text: "조회 1"
-    assert_difference -> { page.reload.views_count }, 1 do
+    assert_no_difference -> { page.reload.views_count } do
       post work_page_reader_content_url(work, page), params: { reader_token: page_token }
     end
 
     assert_response :success
-    assert_equal "2", response.headers["X-Page-Views-Count"]
+    assert_equal "1", response.headers["X-Page-Views-Count"]
   end
 
   test "blocks content endpoint without reader token" do

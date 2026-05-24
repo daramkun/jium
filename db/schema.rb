@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_24_003000) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_24_004000) do
   create_table "author_favorites", force: :cascade do |t|
     t.integer "author_id", null: false
     t.datetime "created_at", null: false
@@ -68,6 +68,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_24_003000) do
     t.index ["storage_key"], name: "index_image_attachments_on_storage_key", unique: true
     t.index ["user_id"], name: "index_image_attachments_on_user_id"
     t.index ["work_id"], name: "index_image_attachments_on_work_id"
+  end
+
+  create_table "page_views", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "ip_address", null: false
+    t.integer "page_id", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "viewed_at", null: false
+    t.index ["page_id", "ip_address"], name: "index_page_views_on_page_id_and_ip_address", unique: true
+    t.index ["page_id"], name: "index_page_views_on_page_id"
   end
 
   create_table "pages", force: :cascade do |t|
@@ -211,6 +221,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_24_003000) do
   add_foreign_key "image_attachments", "content_blocks"
   add_foreign_key "image_attachments", "users"
   add_foreign_key "image_attachments", "works"
+  add_foreign_key "page_views", "pages"
   add_foreign_key "pages", "chapters"
   add_foreign_key "pages", "works"
   add_foreign_key "reader_access_logs", "pages"

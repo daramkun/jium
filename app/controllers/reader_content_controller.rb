@@ -68,6 +68,11 @@ class ReaderContentController < ApplicationController
   end
 
   def increment_page_views(pages)
-    pages.each { |page| page.increment!(:views_count, touch: false) }
+    pages.each do |page|
+      PageView.create!(page:, ip_address: request.remote_ip, viewed_at: Time.current)
+      page.increment!(:views_count, touch: false)
+    rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
+      page.reload
+    end
   end
 end
