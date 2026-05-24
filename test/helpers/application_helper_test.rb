@@ -26,4 +26,18 @@ class ApplicationHelperTest < ActionView::TestCase
       end
     end
   end
+
+  test "created updated datetime omits updated time when timestamps match" do
+    travel_to Time.zone.local(2026, 5, 24, 12, 0) do
+      created_at = Time.zone.local(2026, 5, 24, 11, 30)
+
+      same_html = created_updated_datetime(created_at, created_at)
+      changed_html = created_updated_datetime(created_at, created_at + 1.minute)
+
+      assert_includes same_html, "작성"
+      assert_not_includes same_html, "수정"
+      assert_includes changed_html, "작성"
+      assert_includes changed_html, "수정"
+    end
+  end
 end

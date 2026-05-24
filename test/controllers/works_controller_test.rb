@@ -514,6 +514,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "strong", text: "mode", count: 0
     assert_select ".reader-toolbar .reader-font-switch select[name=reader_font]"
     assert_select ".reader-date-line", text: /작성/
+    assert_select ".reader-date-line", text: /수정/, count: 0
     assert_select ".reader-date-line time[title]"
     assert_select ".reader-date-line .datetime-display__absolute"
     assert_select ".site-header .font-switch", count: 0

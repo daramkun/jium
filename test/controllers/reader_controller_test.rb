@@ -48,6 +48,7 @@ class ReaderControllerTest < ActionDispatch::IntegrationTest
     assert_select ".reader-block script", count: 0
     assert_select "strong", text: "safe"
     assert_select ".reader-page-meta", text: /작성/
+    assert_select ".reader-page-meta", text: /수정/, count: 0
     assert_select ".reader-page-meta", text: /조회 1/
     assert_select ".reader-page-meta time[title]"
     assert_select ".reader-page-meta .datetime-display__absolute"

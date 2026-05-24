@@ -53,8 +53,7 @@
                 <div>
                   <h2><%= link_to page.display_title, work_page_path(@work, page) %></h2>
                   <p class="reader-page-meta">
-                    작성 <%= display_datetime(page.created_at) %>
-                    · 수정 <%= display_datetime(page.updated_at) %>
+                    <%= created_updated_datetime(page.created_at, page.updated_at) %>
                   </p>
                 </div>
                 <nav>

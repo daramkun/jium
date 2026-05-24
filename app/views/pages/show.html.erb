@@ -16,8 +16,7 @@
       </p>
       <h1><%= @page.display_title %></h1>
       <p class="reader-date-line">
-        작성 <%= display_datetime(@page.created_at) %>
-        · 수정 <%= display_datetime(@page.updated_at) %>
+        <%= created_updated_datetime(@page.created_at, @page.updated_at) %>
         · <span data-reader-content-target="viewsCount"><%= page_views_label(@page) %></span>
       </p>
       <div class="reader-toolbar">

@@ -12,6 +12,15 @@ module ApplicationHelper
     end
   end
 
+  def created_updated_datetime(created_at, updated_at)
+    items = [ safe_join([ "작성 ", display_datetime(created_at) ]) ]
+    unless created_at.to_i == updated_at.to_i
+      items << safe_join([ "수정 ", display_datetime(updated_at) ])
+    end
+
+    safe_join(items, " · ")
+  end
+
   private
 
   def relative_datetime(time)
