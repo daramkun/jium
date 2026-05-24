@@ -1,7 +1,7 @@
 en:
   time:
     formats:
-      other_year: "%Y-%m-%d %H:%M"
+      absolute: "%Y-%m-%d %H:%M"
   datetime:
     relative:
       now: "just now"

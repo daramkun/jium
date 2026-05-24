@@ -254,6 +254,10 @@ a:hover {
   white-space: nowrap;
 }
 
+.datetime-display__absolute {
+  display: none;
+}
+
 .button--small {
   min-height: 1.85rem;
   padding: 0.28rem 0.55rem;
@@ -465,6 +469,11 @@ a:hover {
 .item-row p {
   margin: 0;
   color: var(--muted);
+}
+
+.work-description {
+  color: var(--muted);
+  white-space: pre-line;
 }
 
 .empty-state {
@@ -932,6 +941,16 @@ a:hover {
   gap: 0.5rem;
   margin: 0.25rem auto 0;
   width: min(100%, var(--content-width));
+}
+
+@media (max-width: 700px) {
+  .reader-page .datetime-display__relative {
+    display: none;
+  }
+
+  .reader-page .datetime-display__absolute {
+    display: inline;
+  }
 }
 
 .auth-page {

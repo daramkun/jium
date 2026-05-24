@@ -21,6 +21,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "option", text: "비공개"
     assert_select "option", text: "초안"
     assert_select "option", text: "연재중"
+    assert_select "textarea[name='work[description]']"
 
     get new_work_url(locale: :en)
 
@@ -29,6 +30,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "option", text: "Private"
     assert_select "option", text: "Draft"
     assert_select "option", text: "Serializing"
+    assert_select "textarea[name='work[description]']"
   end
 
   test "creates updates and deletes a work" do
@@ -39,6 +41,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
         post works_url, params: {
           work: {
             title: "Draft",
+            description: "첫 설명",
             work_type: "short_form",
             visibility: "private_visibility",
             status: "draft"
@@ -51,17 +54,20 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     work = Work.find_by!(title: "Draft")
     assert_redirected_to work_url(work)
     assert_equal [ "daily", "essay" ], work.tags.order(:normalized_name).pluck(:normalized_name)
+    assert_equal "첫 설명", work.description
+    assert_equal "첫 설명", work.work_revisions.last.snapshot.fetch("description")
     assert_equal "단문 1", work.primary_page.display_title
     assert_equal "단문", work.default_chapter.title
 
     patch work_url(work), params: {
-      work: { title: "Published", visibility: "public_visibility", work_type: "short_form", status: "published" },
+      work: { title: "Published", description: "갱신된 설명", visibility: "public_visibility", work_type: "short_form", status: "published" },
       tag_names: "essay"
     }
 
     assert_redirected_to edit_work_url(work)
     work.reload
     assert_equal "Published", work.title
+    assert_equal "갱신된 설명", work.description
     assert_predicate work, :public_visibility?
     assert_equal 2, work.work_revisions.count
     page_id = work.primary_page.id
@@ -191,6 +197,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
   test "public author work page shows only public works" do
     reader = create_user(email: "reader@example.com", display_name: "Reader")
     public_work = create_work(user: @author, title: "Public", visibility: :public_visibility, status: :published)
+    public_work.update!(description: "공개 작품 설명")
     create_work(user: @author, title: "Private", visibility: :private_visibility, status: :published)
     sign_in reader
 
@@ -200,6 +207,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: "Author의 작품"
     assert_select "form[action='#{author_recommendation_path(@author)}'] button", text: "추천 0", count: 1
     assert_select "a[href='#{work_page_path(public_work, public_work.primary_page)}']", text: "Public"
+    assert_select ".work-description", text: "공개 작품 설명"
     assert_select "h2", text: "Private", count: 0
     assert_select "a", text: "편집", count: 0
   end
@@ -389,6 +397,8 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "strong", text: "mode", count: 0
     assert_select ".reader-toolbar .reader-font-switch select[name=reader_font]"
     assert_select ".reader-date-line", text: /작성/
+    assert_select ".reader-date-line time[title]"
+    assert_select ".reader-date-line .datetime-display__absolute"
     assert_select ".site-header .font-switch", count: 0
     assert_select "form[action='#{work_favorite_path(work)}']", count: 0
     assert_select "form[action='#{author_recommendation_path(@author)}']", count: 0

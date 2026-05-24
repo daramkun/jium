@@ -1,9 +1,15 @@
 module ApplicationHelper
   def display_datetime(value)
     time = value.in_time_zone
-    return relative_datetime(time) if time.year == Time.zone.today.year
+    absolute_text = l(time, format: :absolute)
+    display_text = time.year == Time.zone.today.year ? relative_datetime(time) : absolute_text
 
-    l(time, format: :other_year)
+    tag.time(datetime: time.iso8601, title: absolute_text, class: "datetime-display") do
+      safe_join([
+        tag.span(display_text, class: "datetime-display__relative"),
+        tag.span(absolute_text, class: "datetime-display__absolute")
+      ])
+    end
   end
 
   private

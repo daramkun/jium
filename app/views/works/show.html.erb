@@ -5,6 +5,9 @@
     <div>
       <p><%= enum_label(@work, :work_type, @work.work_type) %> · <%= enum_label(@work, :visibility, @work.visibility) %></p>
       <h1><%= @work.title %></h1>
+      <% if @work.description.present? %>
+        <div class="work-description"><%= simple_format(@work.description) %></div>
+      <% end %>
     </div>
     <nav>
       <%= recommendation_button(@work, recommendation_path: work_recommendation_path(@work), recommended: recommended?(@work)) %>

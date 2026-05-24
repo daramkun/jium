@@ -32,7 +32,7 @@ class WorksController < ApplicationController
       WorkInitializer.ensure_default_structure!(@work)
       TagList.apply(@work, params[:tag_names])
       attach_cover_if_present!
-      WorkRevisionRecorder.record!(work: @work, user: current_user, summary: "작품 생성", changed_fields: %i[title tags cover content])
+      WorkRevisionRecorder.record!(work: @work, user: current_user, summary: "작품 생성", changed_fields: %i[title description tags cover content])
     end
 
     redirect_to work_path(@work), notice: "작품을 만들었습니다."
@@ -80,7 +80,7 @@ class WorksController < ApplicationController
   end
 
   def work_params
-    params.require(:work).permit(:title, :work_type, :visibility, :status)
+    params.require(:work).permit(:title, :description, :work_type, :visibility, :status)
   end
 
   def attach_cover_if_present!
@@ -90,7 +90,7 @@ class WorksController < ApplicationController
   end
 
   def changed_fields
-    fields = %i[title tags cover]
+    fields = %i[title description tags cover]
     fields << :visibility if params.dig(:work, :visibility).present?
     fields
   end

@@ -20,6 +20,11 @@
       <%= form.label :title, "제목" %>
       <%= form.text_field :title, required: true %>
     </div>
+
+    <div class="field">
+      <%= form.label :description, "설명" %>
+      <%= form.text_area :description, rows: 4, maxlength: 2000, placeholder: "작품을 소개하는 짧은 설명" %>
+    </div>
   </section>
 
   <section class="form-panel">

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_23_004000) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_24_001000) do
   create_table "author_favorites", force: :cascade do |t|
     t.integer "author_id", null: false
     t.datetime "created_at", null: false
@@ -189,6 +189,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_23_004000) do
     t.datetime "created_at", null: false
     t.integer "current_revision_number", default: 0, null: false
     t.datetime "deleted_at"
+    t.text "description"
     t.datetime "published_at"
     t.integer "recommendations_count", default: 0, null: false
     t.integer "status", default: 0, null: false

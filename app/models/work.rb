@@ -23,6 +23,7 @@ class Work < ApplicationRecord
   enum :status, { draft: 0, serializing: 1, published: 2, archived: 3 }, default: :draft
 
   validates :title, presence: true, length: { maximum: 200 }
+  validates :description, length: { maximum: 2_000 }
   validates :current_revision_number, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validate :cover_image_belongs_to_work
 

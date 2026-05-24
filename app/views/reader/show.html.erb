@@ -13,6 +13,9 @@
       <% end %>
       <p><%= @work.user.display_name %></p>
       <h1><%= @work.title %></h1>
+      <% if @work.description.present? %>
+        <div class="work-description"><%= simple_format(@work.description) %></div>
+      <% end %>
       <p><%= @work.tags.order(:name).pluck(:name).join(", ") %></p>
       <nav class="reader-actions">
         <%= recommendation_button(@work, recommendation_path: work_recommendation_path(@work), recommended: recommended?(@work)) %>

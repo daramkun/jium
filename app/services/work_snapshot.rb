@@ -2,6 +2,7 @@ class WorkSnapshot
   def self.build(work)
     {
       title: work.title,
+      description: work.description,
       work_type: work.work_type,
       visibility: work.visibility,
       status: work.status,

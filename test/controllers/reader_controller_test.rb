@@ -16,12 +16,14 @@ class ReaderControllerTest < ActionDispatch::IntegrationTest
 
   test "renders public work shell without initial body content" do
     work = create_work(user: @author, title: "Public", visibility: :public_visibility, status: :published)
+    work.update!(description: "공개 설명")
     work.primary_page.content_blocks.first.update!(body: "Hello <script>alert(1)</script><strong>safe</strong>")
 
     get reader_url(work)
 
     assert_response :success
     assert_select "h1", text: "Public"
+    assert_select ".work-description", text: "공개 설명"
     assert_select "[data-controller='reader-content']"
     assert_select ".reader-actions form[action='#{author_recommendation_path(@author)}']", count: 0
     assert_select ".reader-actions .recommendation-count", text: "추천 0"
@@ -44,6 +46,8 @@ class ReaderControllerTest < ActionDispatch::IntegrationTest
     assert_select ".reader-block script", count: 0
     assert_select "strong", text: "safe"
     assert_select ".reader-page-meta", text: /작성/
+    assert_select ".reader-page-meta time[title]"
+    assert_select ".reader-page-meta .datetime-display__absolute"
     assert_select ".reader-fingerprint"
   end
 

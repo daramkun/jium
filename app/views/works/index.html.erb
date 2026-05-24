@@ -17,6 +17,9 @@
       <article class="item-row">
         <div>
           <h2><%= link_to work.title, work_entry_path(work) %></h2>
+          <% if work.description.present? %>
+            <p class="work-description"><%= truncate(work.description, length: 140) %></p>
+          <% end %>
           <p>
             <%= link_to work.user.display_name, author_works_path(work.user) %>
             · <%= enum_label(work, :work_type, work.work_type) %>

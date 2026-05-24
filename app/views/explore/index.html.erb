@@ -26,6 +26,9 @@
         <article class="item-row work-card">
           <div>
             <h2><%= link_to work.title, reader_path(work) %></h2>
+            <% if work.description.present? %>
+              <p class="work-description"><%= truncate(work.description, length: 140) %></p>
+            <% end %>
             <p><%= link_to work.user.display_name, author_works_path(work.user) %> · <%= work.tags.map(&:name).join(", ") %></p>
           </div>
           <nav>
