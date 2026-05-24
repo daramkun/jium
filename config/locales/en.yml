@@ -25,6 +25,11 @@ en:
           other: "months"
   activerecord:
     attributes:
+      user:
+        suspension_statuses:
+          unsuspended: "Active"
+          temporarily_suspended: "Temporarily suspended"
+          permanently_suspended: "Permanently suspended"
       work:
         work_types:
           short_form: "Short form"
@@ -37,6 +42,10 @@ en:
           serializing: "Serializing"
           published: "Published"
           archived: "Archived"
+        suspension_statuses:
+          unsuspended: "Active"
+          temporarily_suspended: "Temporarily suspended"
+          permanently_suspended: "Permanently suspended"
       share_invitation:
         statuses:
           pending: "Pending"

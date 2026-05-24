@@ -17,6 +17,7 @@ class User < ApplicationRecord
   has_secure_password validations: false
 
   enum :role, { user: 0, admin: 1 }, default: :user
+  enum :suspension_status, { unsuspended: 0, temporarily_suspended: 1, permanently_suspended: 2 }, default: :unsuspended, prefix: :suspension
 
   before_validation :normalize_email
   before_validation :normalize_display_name
@@ -41,6 +42,13 @@ class User < ApplicationRecord
   validates :password_digest, presence: true, unless: :external_provider_account?
   validates :provider_uid, presence: true, if: :provider?
   validates :provider, presence: true, if: :provider_uid?
+  validates :suspension_reason, length: { maximum: 1_000 }
+  validates :suspended_until, presence: true, if: :suspension_temporarily_suspended?
+
+  scope :not_currently_suspended, -> {
+    where(users: { suspension_status: suspension_statuses[:unsuspended] })
+      .or(where(users: { suspension_status: suspension_statuses[:temporarily_suspended] }).where("users.suspended_until <= ?", Time.current))
+  }
 
   def self.authenticate_by_email(email, password)
     normalized_email = email.to_s.strip.downcase
@@ -51,6 +59,10 @@ class User < ApplicationRecord
 
   def to_param
     slug
+  end
+
+  def currently_suspended?
+    suspension_permanently_suspended? || (suspension_temporarily_suspended? && suspended_until.future?)
   end
 
   private

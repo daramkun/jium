@@ -6,7 +6,10 @@ class SessionsController < ApplicationController
   def create
     user = User.authenticate_by_email(params[:email], params[:password])
 
-    if user
+    if user&.currently_suspended?
+      flash.now[:alert] = "정지된 계정입니다."
+      render :new, status: :unprocessable_entity
+    elsif user
       start_new_session_for(user)
       redirect_to root_path, notice: "로그인했습니다."
     else

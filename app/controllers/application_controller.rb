@@ -68,6 +68,12 @@ class ApplicationController < ActionController::Base
   end
 
   def require_authentication
+    if current_user&.currently_suspended?
+      reset_session
+      redirect_to new_session_path, alert: "정지된 계정입니다."
+      return
+    end
+
     return if authenticated?
 
     redirect_to new_session_path, alert: "로그인이 필요합니다."

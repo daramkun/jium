@@ -8,7 +8,13 @@ class Admin::UsersController < ApplicationController
 
   def update
     user = User.find_by!(slug: params[:id])
-    user.update!(role: params.require(:user).permit(:role)[:role])
+    user.update!(user_params)
     redirect_to admin_users_path, notice: "사용자 권한을 변경했습니다."
+  end
+
+  private
+
+  def user_params
+    params.require(:user).permit(:role, :suspension_status, :suspended_until, :suspension_reason)
   end
 end

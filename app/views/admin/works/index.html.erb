@@ -8,11 +8,22 @@
       <article class="item-row">
         <div>
           <h2><%= work_title_with_visibility(work) %></h2>
-          <p><%= work.user.email %> · <%= enum_label(work, :visibility, work.visibility) %> · <%= enum_label(work, :status, work.status) %></p>
+          <p>
+            <%= work.user.email %> · <%= enum_label(work, :visibility, work.visibility) %> · <%= enum_label(work, :status, work.status) %> · <%= enum_label(work, :suspension_status, work.suspension_status) %>
+            <% if work.suspended_until.present? %>
+              · <%= display_datetime(work.suspended_until) %>까지
+            <% end %>
+          </p>
+          <% if work.suspension_reason.present? %>
+            <p><%= work.suspension_reason %></p>
+          <% end %>
         </div>
         <%= form_with model: [ :admin, work ], class: "inline-form" do |form| %>
           <%= form.select :visibility, enum_options_for(Work, :visibility) %>
           <%= form.select :status, enum_options_for(Work, :status) %>
+          <%= form.select :suspension_status, enum_options_for(Work, :suspension_status) %>
+          <%= form.datetime_field :suspended_until %>
+          <%= form.text_field :suspension_reason, placeholder: "정지 사유" %>
           <%= form.submit "변경", class: "button button--ghost" %>
         <% end %>
       </article>

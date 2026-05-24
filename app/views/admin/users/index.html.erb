@@ -8,10 +8,21 @@
       <article class="item-row">
         <div>
           <h2><%= user.display_name %></h2>
-          <p><%= user.email %> · <%= user.role %></p>
+          <p>
+            <%= user.email %> · <%= user.role %> · <%= enum_label(user, :suspension_status, user.suspension_status) %>
+            <% if user.suspended_until.present? %>
+              · <%= display_datetime(user.suspended_until) %>까지
+            <% end %>
+          </p>
+          <% if user.suspension_reason.present? %>
+            <p><%= user.suspension_reason %></p>
+          <% end %>
         </div>
         <%= form_with model: [ :admin, user ], class: "inline-form" do |form| %>
           <%= form.select :role, User.roles.keys.map { |role| [ role, role ] } %>
+          <%= form.select :suspension_status, enum_options_for(User, :suspension_status) %>
+          <%= form.datetime_field :suspended_until %>
+          <%= form.text_field :suspension_reason, placeholder: "정지 사유" %>
           <%= form.submit "변경", class: "button button--ghost" %>
         <% end %>
       </article>

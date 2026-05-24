@@ -6,6 +6,7 @@ class WorkFavoritesController < ApplicationController
     @works = current_user.favorite_works.publicly_visible.includes(:user, :tags, :cover_image_attachment).latest
     @favorite_work_ids = @works.pluck(:id)
     @authors = current_user.favorite_authors
+      .merge(User.not_currently_suspended)
       .joins(:works)
       .merge(Work.publicly_visible)
       .select("users.*, COUNT(works.id) AS public_works_count")

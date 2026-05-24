@@ -15,6 +15,11 @@ ko:
         month: "개월"
   activerecord:
     attributes:
+      user:
+        suspension_statuses:
+          unsuspended: "정상"
+          temporarily_suspended: "일시정지"
+          permanently_suspended: "영구정지"
       work:
         work_types:
           short_form: "단문"
@@ -27,6 +32,10 @@ ko:
           serializing: "연재중"
           published: "게시됨"
           archived: "보관됨"
+        suspension_statuses:
+          unsuspended: "정상"
+          temporarily_suspended: "일시정지"
+          permanently_suspended: "영구정지"
       share_invitation:
         statuses:
           pending: "대기 중"

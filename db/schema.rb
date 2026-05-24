@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_24_004000) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_24_005000) do
   create_table "author_favorites", force: :cascade do |t|
     t.integer "author_id", null: false
     t.datetime "created_at", null: false
@@ -154,10 +154,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_24_004000) do
     t.integer "recommendations_count", default: 0, null: false
     t.integer "role", default: 0, null: false
     t.string "slug", null: false
+    t.datetime "suspended_until"
+    t.text "suspension_reason"
+    t.integer "suspension_status", default: 0, null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["provider", "provider_uid"], name: "index_users_on_provider_and_provider_uid", unique: true
     t.index ["slug"], name: "index_users_on_slug", unique: true
+    t.index ["suspension_status"], name: "index_users_on_suspension_status"
   end
 
   create_table "work_favorites", force: :cascade do |t|
@@ -204,6 +208,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_24_004000) do
     t.datetime "published_at"
     t.integer "recommendations_count", default: 0, null: false
     t.integer "status", default: 0, null: false
+    t.datetime "suspended_until"
+    t.text "suspension_reason"
+    t.integer "suspension_status", default: 0, null: false
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
@@ -211,6 +218,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_24_004000) do
     t.integer "work_type", default: 0, null: false
     t.index ["cover_image_attachment_id"], name: "index_works_on_cover_image_attachment_id"
     t.index ["deleted_at"], name: "index_works_on_deleted_at"
+    t.index ["suspension_status"], name: "index_works_on_suspension_status"
     t.index ["user_id"], name: "index_works_on_user_id"
   end
 

@@ -2,7 +2,7 @@ class AuthorsController < ApplicationController
   before_action :require_authentication, only: :favorites
 
   def index
-    @authors = User.joins(:works)
+    @authors = User.not_currently_suspended.joins(:works)
       .merge(Work.publicly_visible)
       .select("users.*, COUNT(works.id) AS public_works_count")
       .group("users.id")

@@ -4,6 +4,11 @@ class AuthorWorksController < ApplicationController
   def show
     @author = User.find_by!(slug: params[:slug])
     @own_work_list = authenticated? && current_user == @author
+    if @author.currently_suspended? && !@own_work_list
+      redirect_to root_path, alert: "정지된 사용자입니다."
+      return
+    end
+
     works = author_works
 
     @page = page_number
