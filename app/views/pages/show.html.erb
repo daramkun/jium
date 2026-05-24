@@ -18,6 +18,7 @@
       <p class="reader-date-line">
         작성 <%= display_datetime(@page.created_at) %>
         · 수정 <%= display_datetime(@page.updated_at) %>
+        · <span data-reader-content-target="viewsCount"><%= page_views_label(@page) %></span>
       </p>
       <div class="reader-toolbar">
         <div class="font-switch reader-font-switch">

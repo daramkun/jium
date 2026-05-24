@@ -39,16 +39,62 @@ class ReaderControllerTest < ActionDispatch::IntegrationTest
     token = css_select("[data-reader-content-token-value]").first["data-reader-content-token-value"]
 
     assert_difference -> { ReaderAccessLog.where(work:).count }, 1 do
-      post reader_content_url(work), params: { reader_token: token }
+      assert_difference -> { work.primary_page.reload.views_count }, 1 do
+        post reader_content_url(work), params: { reader_token: token }
+      end
     end
 
     assert_response :success
     assert_select ".reader-block script", count: 0
     assert_select "strong", text: "safe"
     assert_select ".reader-page-meta", text: /작성/
+    assert_select ".reader-page-meta", text: /조회 1/
     assert_select ".reader-page-meta time[title]"
     assert_select ".reader-page-meta .datetime-display__absolute"
     assert_select ".reader-fingerprint"
+  end
+
+  test "increments every page view when rendering full work content" do
+    work = create_work(user: @author, title: "Novel", visibility: :public_visibility, status: :published, work_type: :novel)
+    chapter = work.chapters.create!(title: "1장", position: 1)
+    first_page = chapter.pages.create!(position: 1)
+    second_page = chapter.pages.create!(position: 2)
+
+    get reader_url(work)
+    token = css_select("[data-reader-content-token-value]").first["data-reader-content-token-value"]
+
+    assert_difference -> { first_page.reload.views_count }, 1 do
+      assert_difference -> { second_page.reload.views_count }, 1 do
+        post reader_content_url(work), params: { reader_token: token }
+      end
+    end
+
+    assert_response :success
+    assert_select ".reader-page-meta", text: /조회 1/, count: 2
+  end
+
+  test "increments a single page view through page content endpoint" do
+    work = create_work(user: @author, title: "Public", visibility: :public_visibility, status: :published)
+    page = work.primary_page
+
+    get reader_url(work)
+    token = css_select("[data-reader-content-token-value]").first["data-reader-content-token-value"]
+
+    assert_difference -> { page.reload.views_count }, 1 do
+      post reader_content_url(work), params: { reader_token: token }
+    end
+
+    sign_in @author
+    get work_page_url(work, page)
+    page_token = css_select("[data-reader-content-token-value]").first["data-reader-content-token-value"]
+
+    assert_select "[data-reader-content-target='viewsCount']", text: "조회 1"
+    assert_difference -> { page.reload.views_count }, 1 do
+      post work_page_reader_content_url(work, page), params: { reader_token: page_token }
+    end
+
+    assert_response :success
+    assert_equal "2", response.headers["X-Page-Views-Count"]
   end
 
   test "blocks content endpoint without reader token" do

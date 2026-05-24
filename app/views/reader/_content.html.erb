@@ -13,6 +13,7 @@
       <p class="reader-page-meta">
         작성 <%= display_datetime(page.created_at) %>
         · 수정 <%= display_datetime(page.updated_at) %>
+        · <%= page_views_label(page) %>
       </p>
       <nav class="reader-actions">
         <%= recommendation_button(page, recommendation_path: work_page_recommendation_path(work, page), recommended: recommended?(page)) %>

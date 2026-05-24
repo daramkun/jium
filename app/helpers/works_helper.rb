@@ -133,6 +133,10 @@ module WorksHelper
     end
   end
 
+  def page_views_label(page)
+    "조회 #{number_with_delimiter(page.views_count)}"
+  end
+
   def recommended?(recommendable)
     authenticated? && current_user.recommendations.exists?(recommendable:)
   end

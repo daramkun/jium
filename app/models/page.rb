@@ -11,6 +11,7 @@ class Page < ApplicationRecord
 
   validates :position, numericality: { only_integer: true, greater_than: 0 }
   validates :position, uniqueness: { scope: [ :work_id, :chapter_id ], conditions: -> { active } }
+  validates :views_count, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validate :chapter_belongs_to_work
 
   def display_title
