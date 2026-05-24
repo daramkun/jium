@@ -240,6 +240,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{edit_work_chapter_path(work, chapter)}']", text: "챕터 편집"
     assert_select "a[href='#{new_work_chapter_path(work)}']", text: "챕터 추가"
     assert_select ".page-heading .button--small[href='#{new_work_chapter_path(work)}']", text: "챕터 추가"
+    assert_select "a[href='#{reader_path(work)}']", text: "전체 읽기", count: 0
     assert_select "a[href='#{new_work_page_path(work, chapter_id: chapter.id)}']", text: "페이지 추가"
     assert_select "a[href='#{work_page_path(work, page)}']", text: "1장 1"
     assert_select "a[href='#{edit_work_page_path(work, page)}']", text: "페이지 편집", count: 0
@@ -392,6 +393,10 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{work_favorite_path(work)}']", count: 0
     assert_select "form[action='#{author_recommendation_path(@author)}']", count: 0
     assert_select ".recommendation-count", text: "추천 0"
+    assert_select ".reader-toolbar span.button--disabled[aria-disabled='true']", text: "이전 페이지"
+    assert_select ".reader-toolbar span.button--disabled[aria-disabled='true']", text: "다음 페이지"
+    assert_select ".reader-toolbar a", text: "이전 페이지", count: 0
+    assert_select ".reader-toolbar a", text: "다음 페이지", count: 0
     assert_select "a[href='#{edit_work_page_path(work, work.primary_page)}']", text: "페이지 편집"
     assert_select "[contenteditable='true']", count: 0
 
@@ -400,6 +405,35 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "strong", text: "mode"
+  end
+
+  test "page show links to previous and next pages in work order" do
+    work = create_work(user: @author, title: "Novel", work_type: :novel)
+    first_chapter = work.chapters.create!(title: "1장", position: 1)
+    second_chapter = work.chapters.create!(title: "2장", position: 2)
+    first = first_chapter.pages.create!(position: 1)
+    second = first_chapter.pages.create!(position: 2)
+    third = second_chapter.pages.create!(position: 1)
+    sign_in @author
+
+    get work_page_url(work, second)
+
+    assert_response :success
+    assert_select ".reader-toolbar a[href='#{work_page_path(work, first)}']", text: "이전 페이지"
+    assert_select ".reader-toolbar a[href='#{work_page_path(work, third)}']", text: "다음 페이지"
+    assert_select ".reader-toolbar span.button--disabled", count: 0
+
+    get work_page_url(work, first)
+
+    assert_response :success
+    assert_select ".reader-toolbar span.button--disabled[aria-disabled='true']", text: "이전 페이지"
+    assert_select ".reader-toolbar a[href='#{work_page_path(work, second)}']", text: "다음 페이지"
+
+    get work_page_url(work, third)
+
+    assert_response :success
+    assert_select ".reader-toolbar a[href='#{work_page_path(work, second)}']", text: "이전 페이지"
+    assert_select ".reader-toolbar span.button--disabled[aria-disabled='true']", text: "다음 페이지"
   end
 
   test "page update saves reader interaction setting" do

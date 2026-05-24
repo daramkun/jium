@@ -5,6 +5,7 @@ class PagesController < ApplicationController
 
   def show
     @page = @work.pages.includes(content_blocks: :image_attachment).find(params[:id])
+    set_adjacent_pages
     @favorite_work_ids = authenticated? ? current_user.work_favorites.where(work: @work).pluck(:work_id) : []
     @reader_content_token = reader_content_token(@work)
   end
@@ -111,5 +112,14 @@ class PagesController < ApplicationController
     records.delete(record)
     index = requested_position.clamp(1, records.size + 1) - 1
     records.insert(index, record)
+  end
+
+  def set_adjacent_pages
+    ordered_pages = @work.pages.joins(:chapter).order(Arel.sql("chapters.position ASC, pages.position ASC")).to_a
+    current_index = ordered_pages.index { |page| page.id == @page.id }
+    return if current_index.blank?
+
+    @previous_page = ordered_pages[current_index - 1] if current_index.positive?
+    @next_page = ordered_pages[current_index + 1] if current_index < ordered_pages.length - 1
   end
 end

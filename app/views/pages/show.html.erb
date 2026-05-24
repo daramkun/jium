@@ -25,6 +25,16 @@
           <%= select_tag :reader_font, options_for_select(reader_font_options.map { |value, label| [ label, value ] }, selected_reader_font), class: "font-switch__select", data: { reader_font_target: "select", action: "reader-font#change" } %>
         </div>
         <nav>
+          <% if @previous_page.present? %>
+            <%= link_to "이전 페이지", work_page_path(@work, @previous_page), class: "button button--ghost" %>
+          <% else %>
+            <%= tag.span "이전 페이지", class: "button button--ghost button--disabled", aria: { disabled: "true" } %>
+          <% end %>
+          <% if @next_page.present? %>
+            <%= link_to "다음 페이지", work_page_path(@work, @next_page), class: "button button--ghost" %>
+          <% else %>
+            <%= tag.span "다음 페이지", class: "button button--ghost button--disabled", aria: { disabled: "true" } %>
+          <% end %>
           <%= recommendation_button(@page, recommendation_path: work_page_recommendation_path(@work, @page), recommended: recommended?(@page)) %>
           <%= work_favorite_button(@work, favorite_work_ids: @favorite_work_ids || []) %>
           <%= link_to "작품 상세", work_path(@work), class: "button button--ghost" %>
