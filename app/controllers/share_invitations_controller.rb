@@ -4,6 +4,8 @@ class ShareInvitationsController < ApplicationController
   before_action :require_work_management
 
   def create
+    redirect_to edit_work_path(@work), alert: "비공개 작품만 초대할 수 있습니다." and return unless @work.private_visibility?
+
     invitee = User.find_by!("lower(email) = ?", params[:email].to_s.strip.downcase)
     @work.share_invitations.create!(inviter: current_user, invitee:, status: :accepted)
     redirect_to edit_work_path(@work), notice: "초대했습니다."

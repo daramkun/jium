@@ -92,6 +92,25 @@ module WorksHelper
     work_path(work)
   end
 
+  def work_title_with_visibility(work)
+    icon = work_visibility_icon(work)
+    return work.title if icon.blank?
+
+    safe_join([ work.title, tag.span(icon, class: "work-visibility-icon", aria: { label: work_visibility_label(work) }) ], " ")
+  end
+
+  def work_visibility_icon(work)
+    return "" if work.public_visibility?
+
+    work.share_invitations.accepted.exists? ? "🔐" : "🔒"
+  end
+
+  def work_visibility_label(work)
+    return "공개" if work.public_visibility?
+
+    work.share_invitations.accepted.exists? ? "비공개, 초대 있음" : "비공개"
+  end
+
   def work_favorite_button(work, favorite_work_ids:)
     return if !authenticated? || work.user == current_user
 

@@ -7,7 +7,7 @@
     <% @works.each do |work| %>
       <article class="item-row">
         <div>
-          <h2><%= work.title %></h2>
+          <h2><%= work_title_with_visibility(work) %></h2>
           <p><%= work.user.email %> · <%= enum_label(work, :visibility, work.visibility) %> · <%= enum_label(work, :status, work.status) %></p>
         </div>
         <%= form_with model: [ :admin, work ], class: "inline-form" do |form| %>

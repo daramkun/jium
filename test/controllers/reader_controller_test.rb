@@ -59,8 +59,8 @@ class ReaderControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
-  test "allows accepted invited reader" do
-    work = create_work(user: @author, title: "Invited", visibility: :invited_visibility)
+  test "allows accepted invited reader to private work" do
+    work = create_work(user: @author, title: "Invited", visibility: :private_visibility)
     work.share_invitations.create!(inviter: @author, invitee: @reader, status: :accepted)
     sign_in @reader
 

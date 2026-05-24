@@ -12,7 +12,7 @@
         <%= image_tag image_attachment_path(@work.cover_image_attachment), alt: "", class: "reader-cover" %>
       <% end %>
       <p><%= @work.user.display_name %></p>
-      <h1><%= @work.title %></h1>
+      <h1><%= work_title_with_visibility(@work) %></h1>
       <% if @work.description.present? %>
         <div class="work-description"><%= simple_format(@work.description) %></div>
       <% end %>

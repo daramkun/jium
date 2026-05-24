@@ -16,7 +16,7 @@
     <% @works.each do |work| %>
       <article class="item-row">
         <div>
-          <h2><%= link_to work.title, work_entry_path(work) %></h2>
+          <h2><%= link_to work_title_with_visibility(work), work_entry_path(work) %></h2>
           <% if work.description.present? %>
             <p class="work-description"><%= truncate(work.description, length: 140) %></p>
           <% end %>

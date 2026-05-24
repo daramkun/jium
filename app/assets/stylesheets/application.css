@@ -476,6 +476,14 @@ a:hover {
   white-space: pre-line;
 }
 
+.work-visibility-icon {
+  display: inline-block;
+  margin-left: 0.2rem;
+  font-size: 0.9em;
+  line-height: 1;
+  vertical-align: 0.05em;
+}
+
 .empty-state {
   margin: 0;
   border: 1px dashed var(--border);

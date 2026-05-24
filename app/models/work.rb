@@ -19,7 +19,7 @@ class Work < ApplicationRecord
   has_many :recommendations, as: :recommendable, dependent: :destroy
 
   enum :work_type, { short_form: 0, novel: 1 }, default: :short_form
-  enum :visibility, { private_visibility: 0, public_visibility: 1, invited_visibility: 2 }, default: :private_visibility
+  enum :visibility, { private_visibility: 0, public_visibility: 1 }, default: :private_visibility
   enum :status, { draft: 0, serializing: 1, published: 2, archived: 3 }, default: :draft
 
   validates :title, presence: true, length: { maximum: 200 }

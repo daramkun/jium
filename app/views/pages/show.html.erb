@@ -9,7 +9,7 @@
   <article class="reader-work">
     <header class="reader-header">
       <p>
-        <%= link_to @work.title, work_path(@work) %>
+        <%= link_to work_title_with_visibility(@work), work_path(@work) %>
         <% if @work.novel? %>
           / <%= @page.chapter.title %>
         <% end %>

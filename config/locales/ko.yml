@@ -22,7 +22,6 @@ ko:
         visibilities:
           private_visibility: "비공개"
           public_visibility: "공개"
-          invited_visibility: "일부 공개"
         statuses:
           draft: "초안"
           serializing: "연재중"

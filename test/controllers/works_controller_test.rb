@@ -21,6 +21,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "option", text: "비공개"
     assert_select "option", text: "초안"
     assert_select "option", text: "연재중"
+    assert_select "option", text: "일부 공개", count: 0
     assert_select "textarea[name='work[description]']"
 
     get new_work_url(locale: :en)
@@ -30,6 +31,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "option", text: "Private"
     assert_select "option", text: "Draft"
     assert_select "option", text: "Serializing"
+    assert_select "option", text: "Invite only", count: 0
     assert_select "textarea[name='work[description]']"
   end
 
@@ -186,6 +188,20 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select ".pagination a", text: "이전"
   end
 
+  test "private work titles show lock icons based on invitations" do
+    locked = create_work(user: @author, title: "Locked")
+    invited = create_work(user: @author, title: "Invited")
+    reader = create_user(email: "reader@example.com", display_name: "Reader")
+    invited.share_invitations.create!(inviter: @author, invitee: reader, status: :accepted)
+    sign_in @author
+
+    get author_works_url(@author)
+
+    assert_response :success
+    assert_select "h2", text: /Locked 🔒/
+    assert_select "h2", text: /Invited 🔐/
+  end
+
   test "authenticated work index redirects to the signed in author's page" do
     sign_in @author
 
@@ -207,9 +223,49 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: "Author의 작품"
     assert_select "form[action='#{author_recommendation_path(@author)}'] button", text: "추천 0", count: 1
     assert_select "a[href='#{work_page_path(public_work, public_work.primary_page)}']", text: "Public"
+    assert_select ".work-visibility-icon", count: 0
     assert_select ".work-description", text: "공개 작품 설명"
     assert_select "h2", text: "Private", count: 0
     assert_select "a", text: "편집", count: 0
+  end
+
+  test "private work invitations can be removed to revoke read access" do
+    work = create_work(user: @author, title: "Private")
+    reader = create_user(email: "reader@example.com", display_name: "Reader")
+    sign_in @author
+
+    get edit_work_url(work)
+
+    assert_response :success
+    assert_select "h2", text: "비공개 초대"
+    assert_select "h1", text: /Private 🔒/
+
+    assert_difference -> { work.share_invitations.count }, 1 do
+      post work_share_invitations_url(work), params: { email: reader.email }
+    end
+
+    invitation = work.share_invitations.find_by!(invitee: reader)
+    assert_redirected_to edit_work_url(work)
+
+    get edit_work_url(work)
+
+    assert_select "h1", text: /Private 🔐/
+    assert_select "span", text: /reader@example.com/
+    assert_select "form[action='#{work_share_invitation_path(work, invitation)}'] button", text: "제거"
+
+    sign_in reader
+    get reader_url(work)
+    assert_response :success
+
+    sign_in @author
+    assert_difference -> { work.share_invitations.count }, -1 do
+      delete work_share_invitation_url(work, invitation)
+    end
+
+    sign_in reader
+    get reader_url(work)
+
+    assert_redirected_to root_url
   end
 
   test "short form work show redirects to primary page read mode" do
@@ -228,7 +284,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     get author_works_url(@author)
 
     assert_response :success
-    assert_select "a[href='#{work_page_path(work, work.primary_page)}']", text: "Short"
+    assert_select "a[href='#{work_page_path(work, work.primary_page)}']", text: /Short 🔒/
     assert_select "a[href='#{work_path(work)}']", text: "Short", count: 0
     assert_select "a[href='#{edit_work_page_path(work, work.primary_page)}']", text: "페이지 편집", count: 0
   end

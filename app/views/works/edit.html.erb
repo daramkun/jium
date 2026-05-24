@@ -4,7 +4,7 @@
   <header class="page-heading work-hero">
     <div>
       <p>작품 편집</p>
-      <h1><%= @work.title %></h1>
+      <h1><%= work_title_with_visibility(@work) %></h1>
     </div>
     <nav>
       <%= link_to "읽기", reader_path(@work), class: "button button--ghost" %>
@@ -19,19 +19,23 @@
     <header class="section-heading">
       <div>
         <p>공유</p>
-        <h2>일부공개 초대</h2>
+        <h2>비공개 초대</h2>
       </div>
     </header>
-    <%= form_with url: work_share_invitations_path(@work), class: "inline-form" do |form| %>
-      <%= form.email_field :email, placeholder: "reader@example.com", required: true %>
-      <%= form.submit "초대", class: "button button--ghost" %>
-    <% end %>
+    <% if @work.private_visibility? %>
+      <%= form_with url: work_share_invitations_path(@work), class: "inline-form" do |form| %>
+        <%= form.email_field :email, placeholder: "reader@example.com", required: true %>
+        <%= form.submit "초대", class: "button button--ghost" %>
+      <% end %>
 
-    <% @work.share_invitations.includes(:invitee).each do |invitation| %>
-      <article class="item-row">
-        <span><%= invitation.invitee.email %> · <%= enum_label(invitation, :status, invitation.status) %></span>
-        <%= button_to "삭제", work_share_invitation_path(@work, invitation), method: :delete, class: "button button--ghost" %>
-      </article>
+      <% @work.share_invitations.includes(:invitee).each do |invitation| %>
+        <article class="item-row">
+          <span><%= invitation.invitee.email %> · <%= enum_label(invitation, :status, invitation.status) %></span>
+          <%= button_to "제거", work_share_invitation_path(@work, invitation), method: :delete, class: "button button--ghost" %>
+        </article>
+      <% end %>
+    <% else %>
+      <p class="empty-state">공개 작품은 초대가 필요하지 않습니다.</p>
     <% end %>
   </section>
 </main>

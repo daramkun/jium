@@ -127,7 +127,7 @@ class WorkDomainModelsTest < ActiveSupport::TestCase
   end
 
   test "share invitation validates owner inviter and unique invitee" do
-    work = Work.create!(user: @author, title: "Private", visibility: :invited_visibility)
+    work = Work.create!(user: @author, title: "Private", visibility: :private_visibility)
     ShareInvitation.create!(work:, inviter: @author, invitee: @reader)
 
     duplicate = ShareInvitation.new(work:, inviter: @author, invitee: @reader)

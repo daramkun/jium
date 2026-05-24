@@ -32,7 +32,6 @@ en:
         visibilities:
           private_visibility: "Private"
           public_visibility: "Public"
-          invited_visibility: "Invite only"
         statuses:
           draft: "Draft"
           serializing: "Serializing"

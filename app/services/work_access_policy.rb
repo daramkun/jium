@@ -16,7 +16,7 @@ class WorkAccessPolicy
     return false if user.blank?
     return true if manage?
 
-    work.invited_visibility? && work.share_invitations.accepted.exists?(invitee_id: user.id)
+    work.private_visibility? && work.share_invitations.accepted.exists?(invitee_id: user.id)
   end
 
   private
