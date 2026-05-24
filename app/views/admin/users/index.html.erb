@@ -18,12 +18,16 @@
             <p><%= user.suspension_reason %></p>
           <% end %>
         </div>
-        <%= form_with model: [ :admin, user ], class: "inline-form" do |form| %>
-          <%= form.select :role, User.roles.keys.map { |role| [ role, role ] } %>
-          <%= form.select :suspension_status, enum_options_for(User, :suspension_status) %>
-          <%= form.datetime_field :suspended_until %>
-          <%= form.text_field :suspension_reason, placeholder: "정지 사유" %>
-          <%= form.submit "변경", class: "button button--ghost" %>
+        <% if user == current_user %>
+          <p class="empty-state">본인 계정은 여기에서 변경할 수 없습니다.</p>
+        <% else %>
+          <%= form_with model: [ :admin, user ], class: "inline-form" do |form| %>
+            <%= form.select :role, User.roles.keys.map { |role| [ role, role ] } %>
+            <%= form.select :suspension_status, enum_options_for(User, :suspension_status) %>
+            <%= form.datetime_field :suspended_until %>
+            <%= form.text_field :suspension_reason, placeholder: "정지 사유" %>
+            <%= form.submit "변경", class: "button button--ghost" %>
+          <% end %>
         <% end %>
       </article>
     <% end %>

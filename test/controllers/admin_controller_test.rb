@@ -42,6 +42,38 @@ class AdminControllerTest < ActionDispatch::IntegrationTest
     assert_nil session[:user_id]
   end
 
+  test "admin cannot change own role or suspension status" do
+    admin = create_user(email: "admin@example.com", display_name: "Admin", role: :admin)
+    sign_in admin
+
+    patch admin_user_url(admin), params: {
+      user: {
+        role: "user",
+        suspension_status: "permanently_suspended",
+        suspension_reason: "self lock"
+      }
+    }
+
+    assert_redirected_to admin_users_url
+    admin.reload
+    assert_predicate admin, :admin?
+    assert_predicate admin, :suspension_unsuspended?
+    assert admin.suspension_reason.blank?
+  end
+
+  test "admin user management screen does not render self edit form" do
+    admin = create_user(email: "admin@example.com", display_name: "Admin", role: :admin)
+    create_user(email: "user@example.com", display_name: "User")
+    sign_in admin
+
+    get admin_users_url
+
+    assert_response :success
+    assert_select "form[action='#{admin_user_path(admin)}']", count: 0
+    assert_select "form[action='#{admin_user_path(User.find_by!(email: "user@example.com"))}']", count: 1
+    assert_select ".empty-state", text: "본인 계정은 여기에서 변경할 수 없습니다."
+  end
+
   test "admin can temporarily suspend works and block public reading" do
     admin = create_user(email: "admin@example.com", display_name: "Admin", role: :admin)
     author = create_user(email: "author@example.com", display_name: "Author")

@@ -8,6 +8,11 @@ class Admin::UsersController < ApplicationController
 
   def update
     user = User.find_by!(slug: params[:id])
+    if user == current_user
+      redirect_to admin_users_path, alert: "본인 계정의 권한이나 정지 상태는 변경할 수 없습니다."
+      return
+    end
+
     user.update!(user_params)
     redirect_to admin_users_path, notice: "사용자 권한을 변경했습니다."
   end
