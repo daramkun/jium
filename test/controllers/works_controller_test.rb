@@ -58,7 +58,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "daily", "essay" ], work.tags.order(:normalized_name).pluck(:normalized_name)
     assert_equal "첫 설명", work.description
     assert_equal "첫 설명", work.work_revisions.last.snapshot.fetch("description")
-    assert_equal "단문 1", work.primary_page.display_title
+    assert_equal "단문 - 1", work.primary_page.display_title
     assert_equal "단문", work.default_chapter.title
 
     patch work_url(work), params: {
@@ -360,18 +360,19 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h2", text: "챕터와 페이지", count: 0
     assert_select "a", text: "1장", count: 0
+    assert_select ".chapter-listing strong", text: "1. 1장"
     assert_select "a[href='#{edit_work_chapter_path(work, chapter)}']", text: "챕터 편집"
     assert_select "a[href='#{new_work_chapter_path(work)}']", text: "챕터 추가"
     assert_select ".page-heading .button--small[href='#{new_work_chapter_path(work)}']", text: "챕터 추가"
     assert_select "a[href='#{reader_path(work)}']", text: "전체 읽기", count: 0
     assert_select "a[href='#{new_work_page_path(work, chapter_id: chapter.id)}']", text: "페이지 추가"
-    assert_select "a[href='#{work_page_path(work, page)}']", text: "1장 1"
+    assert_select "a[href='#{work_page_path(work, page)}']", text: "1장 - 1"
     assert_select "a[href='#{edit_work_page_path(work, page)}']", text: "페이지 편집", count: 0
     assert_select "img.work-cover--detail[src='#{image_attachment_path(work.reload.cover_image_attachment)}']", count: 1
     assert_select "p", text: /블록/, count: 0
     assert_select ".chapter-listing p", text: /개 페이지/, count: 0
     assert_select "input[placeholder='챕터 제목']", count: 0
-    assert_select "input[value='1장 1']", count: 0
+    assert_select "input[value='1장 - 1']", count: 0
   end
 
   test "work detail chapters are paginated" do
@@ -448,7 +449,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     end
 
     page = chapter.pages.find_by!(position: 2)
-    assert_equal "1장 2", page.display_title
+    assert_equal "1장 - 2", page.display_title
     assert_redirected_to edit_work_page_url(work, page)
   end
 
@@ -481,7 +482,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to work_url(work)
     assert_equal [ second, first ], chapter.pages.order(:position).to_a
-    assert_equal "1장 1", second.reload.display_title
+    assert_equal "1장 - 1", second.reload.display_title
   end
 
   test "page edit screen renders block editor" do

@@ -115,7 +115,7 @@ class WorkDomainModelsTest < ActiveSupport::TestCase
     assert_equal 1, work.chapters.count
     assert_equal "단문", work.default_chapter.title
     assert_equal work.default_chapter, work.primary_page.chapter
-    assert_equal "단문 1", work.primary_page.display_title
+    assert_equal "단문 - 1", work.primary_page.display_title
   end
 
   test "page requires chapter" do

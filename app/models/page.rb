@@ -16,7 +16,7 @@ class Page < ApplicationRecord
   validate :chapter_belongs_to_work
 
   def display_title
-    "#{chapter.title} #{position}"
+    "#{chapter.title} - #{position}"
   end
 
   private
