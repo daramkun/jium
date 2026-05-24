@@ -1,0 +1,73 @@
+<% content_for :title, "#{@work.title} 표지 만들기 - Jium" %>
+
+<main class="page-shell editor-shell">
+  <header class="page-heading work-hero">
+    <div>
+      <p>표지 만들기</p>
+      <h1><%= @work.title %></h1>
+    </div>
+    <nav>
+      <%= link_to "작품 설정", edit_work_path(@work), class: "button button--ghost" %>
+    </nav>
+  </header>
+
+  <% if @error_message.present? %>
+    <div class="form-errors">
+      <strong><%= @error_message %></strong>
+    </div>
+  <% end %>
+
+  <%= form_with url: work_cover_generator_path(@work), scope: :cover_generator, class: "cover-generator", data: { controller: "cover-generator" } do |form| %>
+    <section class="form-panel cover-generator__settings">
+      <div>
+        <p>자동 생성</p>
+        <h2>표지 설정</h2>
+      </div>
+
+      <div class="field">
+        <%= form.label :title, "표지 제목" %>
+        <%= form.text_field :title, value: @cover_params.fetch(:title), required: true, data: { cover_generator_target: "titleInput", action: "input->cover-generator#refresh" } %>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <%= form.label :background, "배경 이미지" %>
+          <select name="cover_generator[background]" id="cover_generator_background" data-cover-generator-target="backgroundInput" data-action="change->cover-generator#refresh">
+            <% CoverGenerator::BACKGROUNDS.each do |key, background| %>
+              <option value="<%= key %>" data-preview="<%= background.fetch(:preview) %>" data-color="<%= CoverGenerator::TEXT_COLORS.fetch(key) %>" <%= "selected" if @cover_params.fetch(:background) == key %>><%= background.fetch(:label) %></option>
+            <% end %>
+          </select>
+        </div>
+
+        <div class="field">
+          <%= form.label :position, "제목 위치" %>
+          <select name="cover_generator[position]" id="cover_generator_position" data-cover-generator-target="positionInput" data-action="change->cover-generator#refresh">
+            <% CoverGenerator::POSITIONS.each do |key, position| %>
+              <option value="<%= key %>" <%= "selected" if @cover_params.fetch(:position) == key %>><%= position.fetch(:label) %></option>
+            <% end %>
+          </select>
+        </div>
+
+        <div class="field">
+          <%= form.label :font, "폰트" %>
+          <select name="cover_generator[font]" id="cover_generator_font" data-cover-generator-target="fontInput" data-action="change->cover-generator#refresh">
+            <% CoverGenerator::FONTS.each do |key, font| %>
+              <option value="<%= key %>" data-family="<%= font.fetch(:family) %>" <%= "selected" if @cover_params.fetch(:font) == key %>><%= font.fetch(:label) %></option>
+            <% end %>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <%= form.submit "표지 저장", class: "button button--primary" %>
+      </div>
+    </section>
+
+    <section class="cover-generator__preview-panel">
+      <div class="cover-generator__preview" data-cover-generator-target="preview">
+        <div class="cover-generator__preview-frame"></div>
+        <strong data-cover-generator-target="previewTitle"><%= @cover_params.fetch(:title) %></strong>
+      </div>
+    </section>
+  <% end %>
+</main>

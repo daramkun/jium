@@ -54,7 +54,21 @@
 
     <div class="field">
       <%= label_tag :cover, "표지" %>
+      <% if work.persisted? && work.cover_image_attachment.present? %>
+        <div class="cover-status">
+          <%= image_tag image_attachment_path(work.cover_image_attachment), alt: "" %>
+          <span>현재 표지를 사용 중입니다.</span>
+        </div>
+      <% end %>
       <%= file_field_tag :cover, accept: ImageUploadValidator::ALLOWED_CONTENT_TYPES.join(",") %>
+      <% if work.persisted? %>
+        <div class="cover-tools">
+          <%= link_to "표지 만들기", new_work_cover_generator_path(work), class: "button button--ghost" %>
+          <% if work.cover_image_attachment.present? %>
+            <%= link_to "표지 삭제", work_cover_path(work), class: "button button--ghost", data: { turbo_method: :delete, turbo_confirm: "표지를 삭제할까요?" } %>
+          <% end %>
+        </div>
+      <% end %>
     </div>
   </section>
 

@@ -160,6 +160,62 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_equal image_block, attachment.reload.content_block
   end
 
+  test "generates cover from preset settings" do
+    work = create_work(user: @author, title: "Generated Cover")
+    sign_in @author
+
+    get new_work_cover_generator_url(work)
+
+    assert_response :success
+    assert_select "h1", text: "Generated Cover"
+    assert_select "select[name='cover_generator[background]']"
+
+    assert_difference -> { ImageAttachment.count }, 1 do
+      assert_difference -> { work.work_revisions.count }, 1 do
+        post work_cover_generator_url(work), params: {
+          cover_generator: {
+            title: "새 표지",
+            background: "forest",
+            position: "top",
+            font: "nanum_myeongjo"
+          }
+        }
+      end
+    end
+
+    assert_redirected_to edit_work_url(work)
+    attachment = work.reload.cover_image_attachment
+    assert_predicate attachment, :cover?
+    assert_equal "image/svg+xml", attachment.content_type
+    assert_match %r{\Acovers/[0-9a-f-]+-generated-cover\.svg\z}, attachment.storage_key
+    assert_includes Rails.root.join("storage", "images", attachment.storage_key).read, "새 표지"
+  end
+
+  test "generated cover replaces existing cover and cover can be removed" do
+    work = create_work(user: @author, title: "Replace Cover")
+    previous = ImageAttachmentCreator.create_generated_cover!(user: @author, work:, content: CoverGenerator.call(title: work.title, background: "linen", position: "middle", font: "noto_serif"))
+    sign_in @author
+
+    post work_cover_generator_url(work), params: {
+      cover_generator: {
+        title: "다음 표지",
+        background: "rose",
+        position: "bottom",
+        font: "noto_sans"
+      }
+    }
+
+    assert_predicate previous.reload, :pending_delete?
+    replacement = work.reload.cover_image_attachment
+    assert_not_equal previous.id, replacement.id
+
+    delete work_cover_url(work)
+
+    assert_redirected_to edit_work_url(work)
+    assert_nil work.reload.cover_image_attachment
+    assert_predicate replacement.reload, :pending_delete?
+  end
+
   test "prevents another user from editing a work" do
     work = create_work(user: @author, title: "Private")
     other_user = create_user(email: "other@example.com", display_name: "Other")

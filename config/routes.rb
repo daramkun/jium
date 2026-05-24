@@ -13,6 +13,8 @@ Rails.application.routes.draw do
   end
   resources :work_favorites, only: [ :index ]
   resources :works do
+    resource :cover_generator, only: [ :new, :create ]
+    resource :cover, only: [ :destroy ], controller: :work_covers
     resource :favorite, only: [ :create, :destroy ], controller: :work_favorites
     resource :recommendation, only: [ :create, :destroy ], controller: :recommendations
     resources :chapters, only: [ :new, :edit, :create, :update, :destroy ]

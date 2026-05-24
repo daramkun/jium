@@ -1,4 +1,5 @@
 require "securerandom"
+require "stringio"
 
 class ImageAttachmentCreator
   def self.create_cover!(user:, work:, upload:)
@@ -21,6 +22,31 @@ class ImageAttachmentCreator
       original_byte_size: upload.size,
       encoded_content_type: ENV["JIUM_REENCODE_IMAGES_TO_WEBP"] == "true" ? "image/webp" : upload.content_type,
       encoding_status: ENV["JIUM_REENCODE_IMAGES_TO_WEBP"] == "true" ? :encoded : :original
+    )
+
+    work.cover_image_attachment&.mark_pending_delete!
+    work.update!(cover_image_attachment: attachment)
+    attachment
+  end
+
+  def self.create_generated_cover!(user:, work:, content:, filename: "generated-cover.svg", content_type: "image/svg+xml")
+    key = storage_key_for_filename("covers", filename)
+    provider = ENV.fetch("JIUM_IMAGE_STORAGE_PROVIDER", "local")
+    upload = StringIO.new(content)
+    ImageStorage.build(provider:).store(upload, key:)
+
+    attachment = work.image_attachments.create!(
+      user:,
+      purpose: :cover,
+      storage_provider: provider,
+      storage_key: key,
+      filename:,
+      content_type:,
+      byte_size: content.bytesize,
+      original_content_type: content_type,
+      original_byte_size: content.bytesize,
+      encoded_content_type: content_type,
+      encoding_status: :original
     )
 
     work.cover_image_attachment&.mark_pending_delete!
@@ -80,7 +106,11 @@ class ImageAttachmentCreator
   end
 
   def self.storage_key_for(directory, upload)
-    "#{directory}/#{SecureRandom.uuid}-#{safe_filename(upload.original_filename)}"
+    storage_key_for_filename(directory, upload.original_filename)
+  end
+
+  def self.storage_key_for_filename(directory, filename)
+    "#{directory}/#{SecureRandom.uuid}-#{safe_filename(filename)}"
   end
 
   def self.safe_filename(filename)
