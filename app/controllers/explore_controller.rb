@@ -1,7 +1,7 @@
 class ExploreController < ApplicationController
   def index
     @query = params[:q].to_s.strip
-    @works = Work.publicly_visible.includes(:user, :tags).latest
+    @works = Work.publicly_visible.includes(:user, :tags, :cover_image_attachment).latest
     if @query.present?
       query = "%#{@query}%"
       @works = @works.joins(:user).left_joins(:tags)

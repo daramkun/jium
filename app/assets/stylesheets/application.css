@@ -361,14 +361,39 @@ a:hover {
 .work-detail .page-heading,
 .chapter-page .page-heading,
 .settings-page .page-heading {
-  margin-bottom: 0.5rem;
-  padding-bottom: 0.45rem;
+  margin-bottom: 0.45rem;
+  padding-bottom: 0.4rem;
 }
 
 .work-detail .page-heading h1,
 .chapter-page .page-heading h1,
 .settings-page .page-heading h1 {
   font-size: 1.35rem;
+}
+
+.work-detail .work-hero {
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.work-detail .work-hero nav {
+  justify-content: flex-end;
+  padding-top: 0.05rem;
+}
+
+.work-detail .work-hero__content {
+  flex: 1 1 auto;
+}
+
+.work-detail .work-hero__content p {
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
+.work-detail .work-description {
+  margin-top: 0.3rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
 }
 
 .explore-filter {
@@ -442,6 +467,64 @@ a:hover {
   display: grid;
   align-content: center;
   gap: 0.15rem;
+}
+
+.work-listing {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 0.8rem;
+}
+
+.page-heading > .work-hero__content {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 0.65rem;
+}
+
+.work-listing > div,
+.page-heading > .work-hero__content > div {
+  min-width: 0;
+}
+
+.work-cover-link {
+  display: block;
+  flex: 0 0 auto;
+  text-decoration: none;
+}
+
+.work-cover {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  aspect-ratio: 148 / 210;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: linear-gradient(145deg, var(--surface-muted), var(--surface));
+  color: var(--muted);
+  object-fit: cover;
+  box-shadow: var(--shadow);
+}
+
+.work-cover--thumbnail {
+  width: 3.8rem;
+}
+
+.work-cover--detail {
+  width: 4.7rem;
+}
+
+.work-cover--placeholder span {
+  font-family: var(--reader-font);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.work-cover--detail.work-cover--placeholder span {
+  font-size: 1.9rem;
 }
 
 .reorder-item {
@@ -1140,6 +1223,10 @@ a:hover {
   .item-row {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .work-hero__content {
+    align-items: flex-start;
   }
 
   .settings-list div {

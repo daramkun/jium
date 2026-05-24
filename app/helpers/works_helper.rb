@@ -99,6 +99,17 @@ module WorksHelper
     safe_join([ work.title, tag.span(icon, class: "work-visibility-icon", aria: { label: work_visibility_label(work) }) ], " ")
   end
 
+  def work_cover(work, variant: :thumbnail)
+    class_name = "work-cover work-cover--#{variant}"
+    if work.cover_image_attachment.present?
+      image_tag(image_attachment_path(work.cover_image_attachment), alt: "", class: class_name)
+    else
+      tag.div(class: "#{class_name} work-cover--placeholder", aria: { hidden: "true" }) do
+        tag.span(work.title.to_s.first&.upcase || "J")
+      end
+    end
+  end
+
   def work_visibility_icon(work)
     return "" if work.public_visibility?
 

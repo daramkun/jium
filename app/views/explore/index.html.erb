@@ -24,12 +24,15 @@
     <section class="item-list">
       <% @works.each do |work| %>
         <article class="item-row work-card">
-          <div>
-            <h2><%= link_to work_title_with_visibility(work), reader_path(work) %></h2>
-            <% if work.description.present? %>
-              <p class="work-description"><%= truncate(work.description, length: 140) %></p>
-            <% end %>
-            <p><%= link_to work.user.display_name, author_works_path(work.user) %> · <%= work.tags.map(&:name).join(", ") %></p>
+          <div class="work-listing">
+            <%= link_to work_cover(work), reader_path(work), class: "work-cover-link", aria: { label: "#{work.title} 표지" } %>
+            <div>
+              <h2><%= link_to work_title_with_visibility(work), reader_path(work) %></h2>
+              <% if work.description.present? %>
+                <p class="work-description"><%= truncate(work.description, length: 140) %></p>
+              <% end %>
+              <p><%= link_to work.user.display_name, author_works_path(work.user) %> · <%= work.tags.map(&:name).join(", ") %></p>
+            </div>
           </div>
           <nav>
             <%= recommendation_button(work, recommendation_path: work_recommendation_path(work), recommended: recommended?(work)) %>

@@ -15,19 +15,22 @@
   <section class="item-list">
     <% @works.each do |work| %>
       <article class="item-row">
-        <div>
-          <h2><%= link_to work_title_with_visibility(work), work_entry_path(work) %></h2>
-          <% if work.description.present? %>
-            <p class="work-description"><%= truncate(work.description, length: 140) %></p>
-          <% end %>
-          <p>
-            <%= link_to work.user.display_name, author_works_path(work.user) %>
-            · <%= enum_label(work, :work_type, work.work_type) %>
-            <% if own_work_list %>
-              · <%= enum_label(work, :visibility, work.visibility) %>
+        <div class="work-listing">
+          <%= link_to work_cover(work), work_entry_path(work), class: "work-cover-link", aria: { label: "#{work.title} 표지" } %>
+          <div>
+            <h2><%= link_to work_title_with_visibility(work), work_entry_path(work) %></h2>
+            <% if work.description.present? %>
+              <p class="work-description"><%= truncate(work.description, length: 140) %></p>
             <% end %>
-            · <%= enum_label(work, :status, work.status) %>
-          </p>
+            <p>
+              <%= link_to work.user.display_name, author_works_path(work.user) %>
+              · <%= enum_label(work, :work_type, work.work_type) %>
+              <% if own_work_list %>
+                · <%= enum_label(work, :visibility, work.visibility) %>
+              <% end %>
+              · <%= enum_label(work, :status, work.status) %>
+            </p>
+          </div>
         </div>
         <nav>
           <%= recommendation_button(work, recommendation_path: work_recommendation_path(work), recommended: recommended?(work)) unless own_work_list %>

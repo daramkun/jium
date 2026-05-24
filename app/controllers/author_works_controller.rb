@@ -18,7 +18,7 @@ class AuthorWorksController < ApplicationController
 
   def author_works
     works = @own_work_list ? @author.works : @author.works.publicly_visible
-    works.includes(:user, :tags).latest
+    works.includes(:user, :tags, :cover_image_attachment).latest
   end
 
   def page_number

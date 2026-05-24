@@ -2,12 +2,15 @@
 
 <main class="page-shell editor-shell work-detail">
   <header class="page-heading work-hero">
-    <div>
-      <p><%= enum_label(@work, :work_type, @work.work_type) %> · <%= enum_label(@work, :visibility, @work.visibility) %></p>
-      <h1><%= work_title_with_visibility(@work) %></h1>
-      <% if @work.description.present? %>
-        <div class="work-description"><%= simple_format(@work.description) %></div>
-      <% end %>
+    <div class="work-hero__content">
+      <%= work_cover(@work, variant: :detail) %>
+      <div>
+        <p><%= enum_label(@work, :work_type, @work.work_type) %> · <%= enum_label(@work, :visibility, @work.visibility) %></p>
+        <h1><%= work_title_with_visibility(@work) %></h1>
+        <% if @work.description.present? %>
+          <div class="work-description"><%= simple_format(@work.description) %></div>
+        <% end %>
+      </div>
     </div>
     <nav>
       <%= recommendation_button(@work, recommendation_path: work_recommendation_path(@work), recommended: recommended?(@work)) %>

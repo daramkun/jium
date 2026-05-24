@@ -3,7 +3,7 @@ class WorkFavoritesController < ApplicationController
   before_action :set_work, only: [ :create, :destroy ]
 
   def index
-    @works = current_user.favorite_works.publicly_visible.includes(:user, :tags).latest
+    @works = current_user.favorite_works.publicly_visible.includes(:user, :tags, :cover_image_attachment).latest
     @favorite_work_ids = @works.pluck(:id)
     @authors = current_user.favorite_authors
       .joins(:works)

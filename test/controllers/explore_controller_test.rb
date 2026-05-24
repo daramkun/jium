@@ -5,6 +5,7 @@ class ExploreControllerTest < ActionDispatch::IntegrationTest
     author = create_user(email: "author@example.com", display_name: "Author")
     public_work = create_work(user: author, title: "Space Story", visibility: :public_visibility, status: :published, work_type: :novel)
     private_work = create_work(user: author, title: "Hidden Space", visibility: :private_visibility)
+    ImageAttachmentCreator.create_generated_cover!(user: author, work: public_work, content: CoverGenerator.call(title: public_work.title, background: "linen", position: "middle", font: "noto_serif"))
     TagList.apply(public_work, "sci fi")
     TagList.apply(private_work, "sci fi")
 
@@ -12,6 +13,7 @@ class ExploreControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h2", text: /Space Story/
+    assert_select "img.work-cover--thumbnail[src='#{image_attachment_path(public_work.reload.cover_image_attachment)}']", count: 1
     assert_select "h2", text: /Hidden Space/, count: 0
   end
 

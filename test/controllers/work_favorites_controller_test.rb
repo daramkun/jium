@@ -5,6 +5,7 @@ class WorkFavoritesControllerTest < ActionDispatch::IntegrationTest
     reader = create_user(email: "reader@example.com", display_name: "Reader")
     author = create_user(email: "author@example.com", display_name: "Author")
     work = create_work(user: author, title: "Public", visibility: :public_visibility, status: :published)
+    ImageAttachmentCreator.create_generated_cover!(user: author, work:, content: CoverGenerator.call(title: work.title, background: "rose", position: "bottom", font: "nanum_gothic"))
     sign_in reader
 
     get explore_index_url
@@ -26,6 +27,7 @@ class WorkFavoritesControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: "찜목록"
     assert_select ".section-heading h2", text: "작품"
     assert_select "h2", text: "Public"
+    assert_select "img.work-cover--thumbnail[src='#{image_attachment_path(work.reload.cover_image_attachment)}']", count: 1
     assert_select "form[action='#{work_favorite_path(work)}'] button", text: "찜 해제"
     assert_select ".section-heading h2", text: "작성자"
     assert_select "h2", text: "Author"

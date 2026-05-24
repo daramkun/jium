@@ -270,6 +270,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     reader = create_user(email: "reader@example.com", display_name: "Reader")
     public_work = create_work(user: @author, title: "Public", visibility: :public_visibility, status: :published)
     public_work.update!(description: "공개 작품 설명")
+    ImageAttachmentCreator.create_generated_cover!(user: @author, work: public_work, content: CoverGenerator.call(title: public_work.title, background: "forest", position: "middle", font: "noto_serif"))
     create_work(user: @author, title: "Private", visibility: :private_visibility, status: :published)
     sign_in reader
 
@@ -281,6 +282,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{work_page_path(public_work, public_work.primary_page)}']", text: "Public"
     assert_select ".work-visibility-icon", count: 0
     assert_select ".work-description", text: "공개 작품 설명"
+    assert_select "img.work-cover--thumbnail[src='#{image_attachment_path(public_work.reload.cover_image_attachment)}']", count: 1
     assert_select "h2", text: "Private", count: 0
     assert_select "a", text: "편집", count: 0
   end
@@ -347,6 +349,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
 
   test "work detail page shows non-clickable chapters and page read links" do
     work = create_work(user: @author, title: "Novel", work_type: :novel)
+    ImageAttachmentCreator.create_generated_cover!(user: @author, work:, content: CoverGenerator.call(title: work.title, background: "midnight", position: "top", font: "noto_sans"))
     chapter = work.chapters.create!(title: "1장", position: 1)
     page = work.pages.create!(chapter:, position: 1)
     page.content_blocks.create!(block_type: :paragraph, position: 1, body: "본문")
@@ -364,6 +367,7 @@ class WorksControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{new_work_page_path(work, chapter_id: chapter.id)}']", text: "페이지 추가"
     assert_select "a[href='#{work_page_path(work, page)}']", text: "1장 1"
     assert_select "a[href='#{edit_work_page_path(work, page)}']", text: "페이지 편집", count: 0
+    assert_select "img.work-cover--detail[src='#{image_attachment_path(work.reload.cover_image_attachment)}']", count: 1
     assert_select "p", text: /블록/, count: 0
     assert_select ".chapter-listing p", text: /개 페이지/, count: 0
     assert_select "input[placeholder='챕터 제목']", count: 0
