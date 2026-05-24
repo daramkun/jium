@@ -11,7 +11,7 @@
       <article class="item-row">
         <div>
           <h2>#<%= revision.revision_number %> <%= revision.summary %></h2>
-          <p><%= revision.user.display_name %> · <%= l revision.created_at, format: :long %> · <%= revision.changed_fields.join(", ") %></p>
+          <p><%= revision.user.display_name %> · <%= display_datetime(revision.created_at) %> · <%= revision.changed_fields.join(", ") %></p>
         </div>
       </article>
     <% end %>

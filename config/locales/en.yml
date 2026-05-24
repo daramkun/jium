@@ -1,4 +1,8 @@
 en:
+  time:
+    formats:
+      same_year: "%b %-d %H:%M"
+      other_year: "%Y-%m-%d %H:%M"
   activerecord:
     attributes:
       work:

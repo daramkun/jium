@@ -1,4 +1,8 @@
 ko:
+  time:
+    formats:
+      same_year: "%m월 %d일 %H:%M"
+      other_year: "%Y년 %m월 %d일 %H:%M"
   activerecord:
     attributes:
       work:
