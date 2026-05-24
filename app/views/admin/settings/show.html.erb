@@ -1,7 +1,10 @@
 <% content_for :title, "서비스 설정 - Jium" %>
 
 <main class="page-shell">
-  <header class="page-heading"><h1>서비스 설정</h1></header>
+  <header class="page-heading">
+    <h1>서비스 설정</h1>
+    <%= render "admin/nav" %>
+  </header>
 
   <dl class="settings-list">
     <% @settings.each do |key, value| %>

@@ -15,6 +15,19 @@ class AdminControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "dt", text: "image_storage_provider"
+    assert_select "a[href='#{admin_users_path}']", text: "사용자 관리"
+    assert_select "a[href='#{admin_works_path}']", text: "작품 관리"
+    assert_select "a[href='#{admin_settings_path}']", text: "서비스 설정"
+  end
+
+  test "admin user page links to work management" do
+    admin = create_user(email: "admin@example.com", display_name: "Admin", role: :admin)
+    sign_in admin
+
+    get admin_users_url
+
+    assert_response :success
+    assert_select "a[href='#{admin_works_path}']", text: "작품 관리"
   end
 
   test "admin can suspend users with a reason and suspended users cannot sign in" do

@@ -1,7 +1,10 @@
 <% content_for :title, "작품 관리 - Jium" %>
 
 <main class="page-shell">
-  <header class="page-heading"><h1>작품 관리</h1></header>
+  <header class="page-heading">
+    <h1>작품 관리</h1>
+    <%= render "admin/nav" %>
+  </header>
 
   <section class="item-list">
     <% @works.each do |work| %>
